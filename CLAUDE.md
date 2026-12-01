@@ -33,11 +33,18 @@ Built from scratch with **three.js + Vite** (plain JavaScript modules, no framew
 
 | Branch | What it is |
 |---|---|
-| `feature/interactive-story` | **Most recent work (Ahmed):** explorable rooms, first-person candle tasks, dissolve between chapters, live music, a second story (Tutankhamun). Likely base for SYNAPSE. |
-| `main` | Linear 12-chapter version with scroll gates ("Make the story interactive", `30cb4d8`) + docs. |
-| `old-version` | The version before any interactivity; was promoted to **Vercel production** on 2026-11-27. Check the Vercel dashboard for what is live now. |
+| **`synapse`** | **Where the new version is built.** Starts from Ahmed's `feature/interactive-story` + these docs. All SYNAPSE and mobile work goes here. |
+| `feature/interactive-story` | Ahmed's latest work: explorable rooms, first-person candle tasks, dissolve between chapters, live music, a second story (Tutankhamun). |
+| `main` | Linear 12-chapter version with scroll gates (`30cb4d8`) + docs. Production branch on Vercel. |
+| `old-version` | The version before any interactivity; was promoted to Vercel production on 2026-11-27. |
 
-Vercel builds every push: `npm run build` → `dist/`. Pushes to non-production branches get a preview URL.
+### Workflow: preview first, then production
+1. Work and push on **`synapse`**. Vercel builds every push and gives a **preview URL**
+   (Deployments tab, or `candlelit-git-synapse-<account>.vercel.app`).
+2. **Test the preview on real phones** (see docs/MOBILE.md) and on desktop.
+3. When it's good: merge `synapse` into **`main`** and push. Vercel deploys `main` to **production**.
+
+Never push unfinished work to `main`: every push there goes live.
 
 ## How the engine works (short)
 
