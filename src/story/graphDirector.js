@@ -131,10 +131,12 @@ export function createGraphDirector({ renderer, camera, story, post, input }) {
 
   function updateMap(entry) {
     const node = entry.kind === "node" ? story.nodes[entry.id] : null;
-    const inPast = entry.kind === "link" ? entry.index : entry.index;
+    // the cell that pulses: the scene you are in, or the one you are flying to (the first one, in the intro)
+    const current = { node: entry.id, link: entry.to, intro: story.start }[entry.kind] ?? null;
     map.setState({
-      path: entry.kind === "reveal" ? pathIds() : pathIds(inPast),
-      current: entry.kind === "node" ? entry.id : entry.kind === "link" ? entry.to : null,
+      // while flying down an axon, it is already part of your path (it lights up under you)
+      path: entry.kind === "reveal" ? pathIds() : entry.kind === "link" ? [...pathIds(entry.index), entry.to] : pathIds(entry.index),
+      current,
       options: node?.choice && !entry.chosenOption ? node.choice.options.map((o) => o.next) : [],
       reveal: entry.kind === "reveal",
       truth: story.truth ?? [],

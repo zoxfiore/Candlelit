@@ -16,6 +16,15 @@
 | 7 | **15 MB of assets** to download before starting, on mobile data. | `public/` | 🟡 slow first load |
 | 8 | **Text size and UI**: subtitles, prompts, the chapter rail and the start screen must be readable and tappable at 360 px wide. | `src/styles/*.css` | 🟡 to check |
 
+### Status (2026-12-02, branch `synapse`)
+- ✅ #3 heavy rendering: `src/core/quality.js` picks `low` on phones (no AO, simple shadows, no point-light shadows,
+  pixel ratio ≤ 1.25); rooms are built only when a path reaches them.
+- ✅ #4 address bar: `src/core/viewport.js` uses the large viewport height for the scroll and the canvas.
+- ✅ #5 / choices: SYNAPSE choices are big docked buttons on phones, with markers on the objects.
+- ✅ portrait framing: the camera lens widens on tall screens (`cameraRig.fitFov`).
+- ⏳ #1 first-person walking is still keyboard-only, but SYNAPSE doesn't use first person.
+- ⏳ #7 asset loading: still everything up front.
+
 ## 2. Rules for everything new (the SYNAPSE branching story)
 
 - **Choices are taps or drags**, never keys. A choice must be doable with one thumb, with big targets

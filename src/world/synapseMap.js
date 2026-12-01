@@ -125,7 +125,8 @@ export function createSynapseMap(story) {
     geo.setAttribute("position", new THREE.BufferAttribute(pts, 3));
     const specks = new THREE.Points(
       geo,
-      new THREE.PointsMaterial({ color: "#6b78a8", size: 0.06, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending }),
+      // round, soft specks (the glow texture), not the default squares
+      new THREE.PointsMaterial({ map: glow, color: "#6b78a8", size: 0.14, transparent: true, opacity: 0.7, depthWrite: false, blending: THREE.AdditiveBlending }),
     );
     specks.userData.noHover = true;
     scene.add(specks);
@@ -269,7 +270,8 @@ export function createSynapseMap(story) {
     const portrait = aspect < 1;
     const span = Math.max(size.z, size.x) + 6;
     return portrait
-      ? { pos: v(center.clone().add(new THREE.Vector3(0, span * 0.95, span * 0.42))), look: v(center), fov: 52 }
+      ? // aim a little in front of the network, so it sits in the TOP of the screen (the results panel covers the bottom)
+        { pos: v(center.clone().add(new THREE.Vector3(0, span * 0.95, span * 0.42))), look: v(center.clone().add(new THREE.Vector3(0, 0, span * 0.3))), fov: 52 }
       : { pos: v(center.clone().add(new THREE.Vector3(span * 0.62, span * 0.38, span * 0.06))), look: v(center), fov: 46 };
   }
 

@@ -75,7 +75,8 @@ export function createChoice({ camera, onChoose }) {
         x = (p.x * 0.5 + 0.5) * viewport.width;
         y = (-p.y * 0.5 + 0.5) * viewport.height;
       }
-      marker.style.transform = `translate(${x}px, ${y}px)`;
+      // a marker just past the edge is pulled back inside, so it can always be seen
+      marker.style.transform = `translate(${Math.min(Math.max(x, 22), viewport.width - 22)}px, ${Math.min(Math.max(y, 22), viewport.height - 22)}px)`;
       marker.classList.toggle("visible", visible && open);
       if (narrow || !visible) {
         button.style.transform = "";

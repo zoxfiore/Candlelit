@@ -54,5 +54,24 @@ turns `scrollY / innerHeight` into a smoothed position in "screens" (and blocks 
 camera (`src/story/cameraRig.js`: key shots blended with smoothstep, damped follow), fades between chapters and
 renders only the current scene. Chapters are **data** in `stories/einstein/story.js`.
 
-For SYNAPSE, the director must stop computing one fixed timeline at start-up and instead **build the route as
-choices are made** (see docs/STORY-TREE.md §9).
+### SYNAPSE (branching), built on `synapse` (2026-12-02)
+The default story is now the branching one (`?story=einstein` still plays the linear film).
+- `stories/einstein/synapse.js`: the tree as data (16 nodes, 7 choices, 8 endings, ★/✦, voice lines, targets),
+  reusing the existing rooms; `synapseProps.js` adds the few props the choices need.
+- `src/story/graphDirector.js`: builds the **route** as choices are made (intro → node → link → … → reveal),
+  `limit()` stops at the next choice, `floor()` forbids scrolling back over a made choice, `replay(k)` rewinds.
+  Rooms are built lazily (only when a path can reach them) for phones.
+- `src/world/synapseMap.js`: the neural network (cells, axons, pulses), camera shots for links, intro, reveal.
+- `src/ui/choice.js` (docked thumb buttons on phones + markers on the objects), `src/ui/reveal.js` (mirror, truth,
+  path ★/✦, change a choice), `src/styles/synapse.css`.
+- Mobile basics: `src/core/viewport.js` (stable screen height, ignores the address bar), `src/core/quality.js`
+  (`low` on phones: no AO, simple shadows, no point-light shadows, pixel ratio ≤ 1.25; `?quality=high|low`),
+  `cameraRig.fitFov` (wider lens in portrait).
+- Test URL: `?dev&quality=low` exposes `window.candlelitDev.{director, scroll}`.
+
+**Testing safely:** the owner's laptop (NVIDIA + AMD) hard-froze once while the 3D page ran at full quality in the
+built-in browser pane with fast jumps between rooms. Test in `?quality=low`, keep checks short, close the tab and stop
+the dev server right after.
+
+Still to do: voice lines (the browser's speech synthesis reads them for now), tap-to-walk if first-person tasks come
+back, class statistics (optional), real-phone tests on the Vercel preview.
