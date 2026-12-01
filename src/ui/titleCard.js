@@ -16,7 +16,7 @@ export function createTitleCard() {
       el.classList.remove("visible");
       clearTimeout(timer);
       timer = setTimeout(() => {
-        number.textContent = `Chapter ${latest.index + 1}`;
+        number.textContent = latest.label ?? `Chapter ${latest.index + 1}`;
         title.textContent = latest.title;
         place.textContent = latest.place;
         el.classList.add("visible");

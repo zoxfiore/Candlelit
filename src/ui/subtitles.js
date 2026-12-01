@@ -11,16 +11,17 @@ export function createSubtitles() {
 
   return {
     update(chapter, t) {
-      const lines = chapter.lines;
+      const lines = chapter.lines ?? [];
       let html = "";
       const end = chapter.isLast ? 1 : END; // the very last line stays on screen at the end
-      if (t >= START && t <= end) {
+      if (lines.length && t >= START && t <= end) {
         const k = Math.min(1, (t - START) / (END - START)); // 0..1 inside the text zone
         const index = Math.min(lines.length - 1, Math.floor(k * lines.length));
         html = lines[index].replace(/\*(.+?)\*/g, "<em>$1</em>");
       }
       if (html === shown) return; // nothing changed: don't touch the page
       shown = html;
+      el.classList.toggle("memory", !!chapter.voice); // his memory speaking (after a choice)
       el.classList.remove("visible");
       if (html) {
         el.innerHTML = html;

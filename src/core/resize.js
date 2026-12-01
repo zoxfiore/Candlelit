@@ -1,10 +1,14 @@
-// Keep the canvas and the camera correct when the window changes size.
+// Keep the canvas and the camera correct when the window really changes size (rotation, resize).
+// A phone's address bar sliding in and out is NOT a resize for us: see core/viewport.js.
+
+import { onViewportChange } from "./viewport.js";
+import { PIXEL_RATIO } from "./quality.js";
 
 export function handleResize(renderer, camera) {
-  window.addEventListener("resize", () => {
-    camera.aspect = window.innerWidth / window.innerHeight;
+  onViewportChange(({ width, height }) => {
+    camera.aspect = width / height;
     camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    renderer.setSize(width, height);
+    renderer.setPixelRatio(PIXEL_RATIO);
   });
 }

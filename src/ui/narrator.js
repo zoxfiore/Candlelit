@@ -32,8 +32,8 @@ export function createNarrator() {
       const u = new SpeechSynthesisUtterance(line.replace(/\*/g, ""));
       if (voice) u.voice = voice;
       u.lang = voice?.lang ?? "en-GB";
-      u.rate = 0.92;
-      u.pitch = 0.9;
+      u.rate = chapter.voice ? 0.85 : 0.92;
+      u.pitch = chapter.voice ? 0.75 : 0.9; // his memory (after a choice) speaks lower and slower
       u.volume = 0.9;
       speech.speak(u); // queued: the lines are read one after the other
     }

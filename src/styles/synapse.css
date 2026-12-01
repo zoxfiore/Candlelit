@@ -1,0 +1,341 @@
+/* SYNAPSE: the branching story's screens. Phone first: big targets, one thumb, portrait. */
+
+/* things of the linear film that a branching story does not use */
+body.branching #rail,
+body.branching #casefile {
+  display: none;
+}
+
+/* ---------- the memory's voice: after a choice, his memory answers ---------- */
+#subtitle.memory {
+  font-style: italic;
+  color: #ffe2b0;
+  letter-spacing: 0.01em;
+}
+#subtitle.memory::before,
+#subtitle.memory::after {
+  content: "“";
+  color: var(--gold);
+  opacity: 0.7;
+}
+#subtitle.memory::after {
+  content: "”";
+}
+
+/* ---------- a choice ---------- */
+#choice {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 16px calc(28px + env(safe-area-inset-bottom));
+  opacity: 0;
+  transition: opacity 0.45s;
+}
+#choice.open {
+  opacity: 1;
+}
+/* while choosing, the subtitles and the progress bar step aside */
+body.choosing #subtitle,
+body.choosing #hint {
+  opacity: 0 !important;
+}
+
+.ch-question {
+  max-width: 640px;
+  margin: 0 0 18px;
+  padding: 14px 22px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+  backdrop-filter: blur(6px);
+  font-family: var(--serif);
+  font-size: 26px;
+  line-height: 1.3;
+  text-align: center;
+  color: var(--ink);
+  box-shadow: 0 0 50px rgba(232, 184, 96, 0.15);
+  transform: translateY(10px);
+  transition: transform 0.5s;
+}
+#choice.open .ch-question {
+  transform: none;
+}
+.ch-question em {
+  color: var(--gold);
+}
+
+.ch-options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+.ch-option {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px; /* a thumb */
+  padding: 10px 20px 10px 10px;
+  border: 1px solid rgba(232, 184, 96, 0.55);
+  border-radius: 999px;
+  background: rgba(20, 13, 10, 0.92);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 0 24px rgba(0, 0, 0, 0.6);
+  transition: background 0.2s, border-color 0.2s, transform 0.25s, opacity 0.3s;
+  -webkit-tap-highlight-color: transparent;
+}
+.ch-option:hover,
+.ch-option:focus-visible {
+  background: rgba(60, 38, 20, 0.95);
+  border-color: var(--gold);
+  outline: none;
+}
+.ch-option.floating {
+  position: fixed;
+  left: 0;
+  top: 0;
+  transition: background 0.2s, border-color 0.2s, opacity 0.3s;
+}
+.ch-num {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--gold);
+  color: #1a120c;
+  font-weight: 600;
+  font-size: 15px;
+}
+#choice.chosen .ch-option:not(.picked) {
+  opacity: 0.15;
+}
+.ch-option.picked {
+  border-color: var(--gold);
+  background: rgba(90, 58, 26, 0.95);
+}
+
+/* the numbered marker ON the object in the room */
+.ch-marker {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 29;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(232, 184, 96, 0.92);
+  color: #1a120c;
+  font: 600 15px var(--sans);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s;
+  box-shadow: 0 0 0 0 rgba(232, 184, 96, 0.6);
+  animation: ch-pulse 1.8s infinite;
+}
+.ch-marker.visible {
+  opacity: 1;
+}
+@keyframes ch-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(232, 184, 96, 0.55); }
+  70% { box-shadow: 0 0 0 18px rgba(232, 184, 96, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(232, 184, 96, 0); }
+}
+
+/* phones: the buttons are docked at the bottom, full width, one under the other */
+#choice.docked .ch-question {
+  font-size: 21px;
+  padding: 12px 16px;
+  margin-bottom: 14px;
+}
+#choice.docked .ch-options {
+  flex-direction: column;
+  width: 100%;
+  max-width: 460px;
+  gap: 10px;
+}
+#choice.docked .ch-option {
+  width: 100%;
+  min-height: 56px;
+  font-size: 17px;
+}
+
+/* ---------- the end: what your path says ---------- */
+#reveal {
+  position: fixed;
+  z-index: 31;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(440px, 100vw);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 28px 28px calc(36px + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+  background: linear-gradient(90deg, rgba(8, 6, 5, 0) 0%, rgba(8, 6, 5, 0.9) 12%, rgba(8, 6, 5, 0.96) 100%);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.5;
+  transform: translateX(30px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.7s, transform 0.7s;
+}
+#reveal.open {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+#reveal h2 {
+  margin: 4px 0 6px;
+  font-family: var(--serif);
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 1.05;
+}
+.rv-ending,
+.rv-small {
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+.rv-ending {
+  color: var(--gold);
+}
+.rv-verdict {
+  margin: 0 0 22px;
+  font-family: var(--serif);
+  font-size: 25px;
+  font-style: italic;
+  line-height: 1.3;
+}
+#reveal em {
+  color: var(--gold);
+  font-style: normal;
+}
+.rv-mirror {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 14px 16px;
+  margin-bottom: 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(255, 220, 160, 0.04);
+}
+.rv-mirror p {
+  margin: 4px 0 0;
+  font-family: var(--serif);
+  font-size: 20px;
+  line-height: 1.25;
+}
+.rv-score {
+  flex: none;
+  font-family: var(--serif);
+  font-size: 22px;
+  color: var(--ink-dim);
+}
+.rv-score b {
+  font-size: 46px;
+  color: var(--gold);
+}
+.rv-truth {
+  padding: 0 0 6px 14px;
+  margin-bottom: 18px;
+  border-left: 2px solid #ffb53d;
+}
+.rv-truth p {
+  margin: 6px 0 0;
+}
+.rv-path {
+  list-style: none;
+  margin: 8px 0 20px;
+  padding: 0;
+}
+.rv-path li {
+  display: flex;
+  gap: 10px;
+  padding: 5px 0;
+  border-bottom: 1px solid rgba(232, 184, 96, 0.12);
+}
+.rv-path li span {
+  width: 16px;
+  color: var(--gold);
+}
+.rv-path li.imagined span {
+  color: #8fb4ff;
+}
+.rv-changes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 8px 0 16px;
+}
+.rv-change,
+.rv-again {
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(20, 13, 10, 0.9);
+  color: var(--ink);
+  font: 15px var(--sans);
+  text-align: left;
+  cursor: pointer;
+}
+.rv-change i {
+  color: var(--ink-dim);
+}
+.rv-change:hover,
+.rv-again:hover {
+  border-color: var(--gold);
+}
+.rv-again {
+  width: 100%;
+  text-align: center;
+  background: var(--gold);
+  color: #1a120c;
+  font-weight: 600;
+  border: none;
+}
+/* the title card and subtitles step aside at the end */
+body.revealed #subtitle,
+body.revealed #title-card {
+  opacity: 0 !important;
+}
+
+/* phones: the end panel is a sheet from the bottom, the network stays visible above it */
+@media (max-width: 700px) {
+  #reveal {
+    top: auto;
+    width: 100vw;
+    max-height: 64vh;
+    max-height: 64dvh;
+    padding: 22px 18px calc(30px + env(safe-area-inset-bottom));
+    border-radius: 18px 18px 0 0;
+    background: rgba(8, 6, 5, 0.95);
+    transform: translateY(40px);
+  }
+  #reveal h2 {
+    font-size: 36px;
+  }
+  .rv-verdict {
+    font-size: 22px;
+  }
+}

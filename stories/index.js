@@ -7,6 +7,16 @@
 
 export default [
   {
+    id: "synapse",
+    title: "The Stolen Brain",
+    subtitle: "of Albert Einstein",
+    when: "Princeton · 1955",
+    blurb: "You hold his brain. Every choice you make lights a path through it.",
+    branching: true,
+    load: () => import("./einstein/synapseIndex.js"),
+  },
+  // the linear film (12 chapters, first-person tasks): ?story=einstein
+  {
     id: "einstein",
     title: "The Stolen Brain",
     subtitle: "of Albert Einstein",
