@@ -11,7 +11,7 @@ import { flicker } from "./flicker.js";
 
 const CANDLE_COLOR = "#ffa456"; // warm orange-yellow light
 
-export function createCandle({ height = 0.18, radius = 0.03, intensity = 2.5, distance = 8, shadows = false } = {}) {
+export function createCandle({ height = 0.18, radius = 0.03, intensity = 2.5, distance = 8, shadows = false, flameSize = 0.32 } = {}) {
   const candle = new THREE.Group();
   const seed = Math.random() * 100;
 
@@ -32,7 +32,6 @@ export function createCandle({ height = 0.18, radius = 0.03, intensity = 2.5, di
   // flame: a small plane with our shader, always turned toward the camera
   const flameMaterial = createFlameMaterial(seed);
   const flame = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 1, 8), flameMaterial);
-  const flameSize = 0.32;
   flame.scale.set(flameSize, flameSize, flameSize);
   // the wick is at 35% of the plane height (see fragment.glsl), so move the plane up accordingly
   flame.position.y = height + flameSize * 0.15;

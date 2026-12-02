@@ -3,8 +3,15 @@
 //
 // INTERACTION 1, gate "cut": hold the mouse button and the brain splits into 240 blocks that fly
 //   onto the bench (InstancedMesh: 240 matrices updated every frame, one draw call).
-// INTERACTION 2, first person: take the two glass slides lying on the benches (they shimmer),
-//   then look into the microscope and turn the focus until the cells are sharp.
+// YOUR TURN (first person, candle):
+//   1. THE MICROTOME (operate): aim at its wheel and HOLD the mouse button: the wheel turns, the blade
+//      shaves a slice off the block. Two slices = two slides on the tray.
+//   2. THE CHOICE: how do you label them? "EINSTEIN" (fame, science) or an anonymous code (respect).
+//   3. The microscope: turn the focus until the cells are sharp. The chapter ends.
+// HIDDEN: slide No. 241, the one that should not exist (240 blocks...), in the office, the darkroom
+//   or the storage room (it changes every game). Nothing shows it, except a faint glow up close.
+// ECHO OF CHAPTER 2: if the brain was laid on the gurney, part of it was damaged when Harvey took
+//   it back: fewer blocks on the bench, and the narration says so.
 
 import * as THREE from "three";
 import { createSet } from "../../../src/world/set.js";
@@ -20,6 +27,87 @@ import { createDrawers, createBooks, createPapers, createFrame } from "../../../
 import { createJar, createSlide, createMicroscope, createSink, createFilingCabinet } from "../../../src/world/props2.js";
 import { openMicroscope } from "../../../src/ui/microscope.js";
 import { flashNote, setTask } from "../../../src/ui/task.js";
+import { askChoice } from "../../../src/ui/choice.js";
+import { story } from "../../../src/story/state.js";
+import { tick, chime } from "../../../src/audio/synth.js";
+import { std, box, label, clickBox, createHints } from "../../../src/world/kit.js";
+
+export const LAB_LINES = [
+  "Harvey takes the brain to a laboratory at the University of Pennsylvania, in Philadelphia.",
+  "He weighs it: 1,230 grams. A little *lighter than average*.",
+  "He photographs it from every angle.",
+  "Then he has it cut into about *240 small blocks*, each one sealed in a hard resin called celloidin.",
+  "From the blocks come hundreds of slices, thinner than a hair, mounted on glass slides.",
+  "The greatest mind of the century now fits in *two glass jars*.",
+  "Each block gets a number. Each slide gets a label.",
+  "Some of them Harvey mails to scientists, like souvenirs.",
+];
+const LINE_CUT = LAB_LINES[3];
+const LINE_DAMAGED = "Then he has it cut into blocks. But part of it was crushed when it was taken from the gurney: *only 212 blocks* remain.";
+
+/** a 1950s rotary microtome: a heavy base, a hand wheel, the block holder and the blade */
+function createMicrotome() {
+  const g = new THREE.Group();
+  const iron = std("#3a4448", { metalness: 0.6, roughness: 0.45 });
+  const steelM = std("#b8c0c4", { metalness: 0.9, roughness: 0.25 });
+  g.add(box(0.34, 0.08, 0.24, iron, 0, 0.04, 0));
+  g.add(box(0.12, 0.22, 0.16, iron, -0.05, 0.19, 0));
+  g.add(box(0.16, 0.008, 0.05, steelM, 0.08, 0.18, 0.06)); // the blade
+  const holder = box(0.04, 0.05, 0.04, iron, 0.08, 0.24, 0);
+  holder.add(box(0.03, 0.03, 0.03, std("#e0b8a0", { roughness: 0.8 }), 0, -0.035, 0)); // the block of brain in resin
+  g.add(holder);
+  const wheel = new THREE.Group();
+  wheel.position.set(0.19, 0.17, 0);
+  wheel.rotation.z = Math.PI / 2;
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.012, 8, 32), steelM);
+  rim.rotation.x = Math.PI / 2;
+  wheel.add(rim);
+  for (let i = 0; i < 4; i++) {
+    const spoke = box(0.2, 0.01, 0.01, steelM);
+    spoke.rotation.y = (i * Math.PI) / 4;
+    wheel.add(spoke);
+  }
+  const knob = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.07, 10), std("#2a1a10"));
+  knob.position.set(0.09, 0.035, 0);
+  wheel.add(knob, clickBox(0.26, 0.12, 0.26));
+  g.add(wheel);
+  g.userData.wheel = wheel;
+  g.userData.holder = holder;
+  return g;
+}
+
+/** a glass slide with a paper label (the label can be written on later) */
+function slideWithLabel(text = "") {
+  const sl = new THREE.Group();
+  const glass = box(0.075, 0.004, 0.026, new THREE.MeshStandardMaterial({ color: "#e0f4f0", transparent: true, opacity: 0.65, roughness: 0.05 }));
+  sl.add(glass, box(0.018, 0.0045, 0.018, std("#b06888")));
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 128;
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const tag = new THREE.Mesh(new THREE.PlaneGeometry(0.022, 0.024), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9 }));
+  tag.rotation.x = -Math.PI / 2;
+  tag.position.set(-0.026, 0.0035, 0);
+  sl.add(tag);
+  sl.userData.glass = glass;
+  sl.userData.write = (t) => {
+    const c = canvas.getContext("2d");
+    c.fillStyle = "#efe6d0";
+    c.fillRect(0, 0, 128, 128);
+    c.fillStyle = "#2a1e14";
+    c.font = `bold ${t.length > 4 ? 22 : 44}px monospace`;
+    c.textAlign = "center";
+    c.textBaseline = "middle";
+    c.save();
+    c.translate(64, 64);
+    c.rotate(-Math.PI / 2);
+    c.fillText(t, 0, 0);
+    c.restore();
+    tex.needsUpdate = true;
+  };
+  sl.userData.write(text);
+  return sl;
+}
 
 /** glassware: a few beakers and flasks */
 function glassware() {
@@ -122,29 +210,67 @@ export function buildLab() {
   boxes.position.set(5.0, 1.42, -2.25);
   set.add(boxes);
 
-  // ---- the three slides (the puzzle) ----
-  let found = 0;
-  const pick = () => {
-    found++;
-    setTask(found < 2 ? `Find the two slides — ${found} / 2` : "Look into the microscope");
-    flashNote(found < 2 ? "A glass slide. Numbered by hand." : "Both slides. Now, the microscope.");
+  // ---- YOUR TURN: the microtome, the labels, the microscope ----
+  const microtome = createMicrotome();
+  microtome.position.set(-2.85, 0.9, 1.75);
+  microtome.rotation.y = Math.PI / 2;
+  set.add(microtome);
+  set.add(box(0.24, 0.01, 0.12, std("#d8d4c8"), -2.85, 0.905, 1.33)); // the tray for the slides
+  let cutting = 0, slices = 0, labelled = false;
+  const newSlides = [0, 1].map((i) => {
+    const sl = slideWithLabel("");
+    sl.position.set(-2.85 + (i - 0.5) * 0.04, 0.913, 1.33);
+    sl.rotation.y = Math.PI / 2;
+    sl.visible = false;
+    set.add(sl);
+    return sl;
+  });
+  microtome.userData.wheel.userData.interact = () => {
+    if (slices >= 2) flashNote("Two slices. Enough for the microscope.");
+    else flashNote("Hold the button down to turn the wheel.");
   };
-  const s1 = createSlide(pick); // on the side bench, next to the glassware
-  s1.position.set(-4.8, 0.79, -1.5); // on the desk of the little office
-  set.add(s1);
-  const s2 = createSlide(pick); // on the main bench, by the papers
-  s2.position.set(5.2, 0.905, 1.35); // in the darkroom, under the red light
-  s2.rotation.y = 0.5;
-  set.add(s2);
-  microscope.userData.interact = () => {
-    if (found < 2) {
-      flashNote(`No slide under the lens. ${2 - found} still missing.`);
-      return;
+  async function chooseLabels() {
+    const i = await askChoice("Two slides, still wet. *What do you write on the labels?*", ["\u201cEINSTEIN \u2014 brain, 1955\u201d", "An anonymous code: \u201cCase 1, block 61\u201d"]);
+    labelled = true;
+    if (i === 0) {
+      story.set("labelledEinstein");
+      story.add("science", 1);
+      flashNote("His name, in ink, on the glass. Everyone will want one.");
+    } else {
+      story.set("labelledCode");
+      story.add("respect", 1);
+      flashNote("Just a number. No one will know whose brain it is.");
     }
+    for (const sl of newSlides) sl.userData.write(i === 0 ? "EINSTEIN" : "C1-61");
+    setTask("Look into the microscope");
+  }
+  microscope.userData.interact = () => {
+    if (slices < 2) return flashNote("No slide under the lens. Cut some on the microtome first.");
+    if (!labelled) return flashNote("Label the slides first.");
     openMicroscope(() => {
       const item = microscope.userData.evidence;
       if (item) window.dispatchEvent(new CustomEvent("candlelit:found", { detail: item }));
     });
+  };
+
+  // ---- HIDDEN: slide No. 241 ----
+  const hints = createHints();
+  const spot241 = story.pick("ch5.slide241", [
+    [-4.8, 0.79, -1.5], // the office desk
+    [5.2, 0.905, 1.35], // the darkroom, under the red light
+    [6.05, 1.36, 0.4], // on top of the filing cabinet in the storage room
+  ]);
+  const slide241 = slideWithLabel("241");
+  slide241.add(clickBox(0.14, 0.06, 0.1));
+  slide241.position.set(...spot241);
+  slide241.rotation.y = 0.7;
+  set.add(slide241);
+  hints.add(slide241.userData.glass, () => slide241.visible);
+  slide241.userData.interact = () => {
+    slide241.visible = false;
+    story.set("slide241");
+    story.add("secret", 1);
+    flashNote("A slide numbered 241. There were only 240 blocks... You slip it into your pocket.");
   };
 
   // ---- light ----
@@ -163,7 +289,37 @@ export function buildLab() {
   const spot = spotLamp.userData.light;
   const spotBase = spot.intensity;
   let cut = 0;
+  const ray = new THREE.Raycaster();
+  let damaged = null;
   set.onUpdate((time, delta, t, ctx) => {
+    // ECHO: a damaged brain (decided once, when the chapter is first shown)
+    if (damaged === null) {
+      damaged = story.has("triedToReturn");
+      const inst = blocks.isInstancedMesh ? blocks : blocks.children?.find((c) => c.isInstancedMesh);
+      if (inst) inst.count = damaged ? 212 : 240;
+      LAB_LINES[3] = damaged ? LINE_DAMAGED : LINE_CUT;
+    }
+    hints.update(ctx, delta);
+    // the microtome: hold the mouse button while aiming at the wheel
+    const fp = document.body.classList.contains("first-person") && !document.body.classList.contains("inspecting");
+    if (fp && slices < 2 && ctx.input.down) {
+      ray.setFromCamera(ctx.input.pointer, ctx.camera);
+      const hit = ray.intersectObject(microtome.userData.wheel, true)[0];
+      if (hit && hit.distance < 2.6) {
+        cutting += delta / 1.4;
+        microtome.userData.wheel.rotation.x += delta * 6;
+        microtome.userData.holder.position.y = 0.24 - (cutting % 1) * 0.04;
+        if (Math.random() < delta * 8) tick(0.012);
+        if (cutting >= slices + 1) {
+          newSlides[slices].visible = true;
+          slices++;
+          chime();
+          flashNote(slices < 2 ? "One slice, thinner than a hair, on the glass. One more." : "Two slices on the glass.");
+          if (slices === 2) chooseLabels();
+          else setTask("Cut a second slice");
+        }
+      }
+    }
     const holding = ctx.gate === "cut" && ctx.input.down;
     if (holding) cut = Math.min(1, cut + delta / 3.5);
     if (ctx.done("cut")) cut = Math.min(1, cut + delta / 2); // finish the animation by itself

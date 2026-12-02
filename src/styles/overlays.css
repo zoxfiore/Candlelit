@@ -896,3 +896,72 @@ body.first-person #title-card { opacity: 0.25; }
 /* while playing, the page does not scroll (the scrollbar keeps its place: no jump) */
 html { scrollbar-gutter: stable; }
 html.no-scroll, html.no-scroll body { overflow: hidden; }
+
+/* ---------- the cinematic transition between chapters (src/ui/transition.js) ---------- */
+#cine { position: fixed; inset: 0; z-index: 25; pointer-events: none; overflow: hidden; visibility: hidden; }
+#cine .cine-veil { position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0.9) 100%); opacity: 0; }
+/* the lids: black, with a curved, soft edge like an eyelid */
+#cine .cine-lid { position: absolute; left: -10%; width: 120%; height: 52%; background: #000; will-change: transform; }
+#cine .cine-lid.top { top: 0; border-radius: 0 0 50% 50% / 0 0 22% 22%; box-shadow: 0 18px 40px 6px #000; }
+#cine .cine-lid.bottom { bottom: 0; border-radius: 50% 50% 0 0 / 22% 22% 0 0; box-shadow: 0 -18px 40px 6px #000; }
+#cine .cine-card { position: absolute; left: 50%; top: 50%; text-align: center; color: #efe2c4; opacity: 0; width: min(90vw, 900px); }
+#cine .cine-num { font-family: "Special Elite", "Courier New", monospace; font-size: 13px; text-transform: uppercase; color: #c9a45c; margin-bottom: 18px; }
+#cine .cine-title { font-family: "Cormorant Garamond", Georgia, serif; font-size: clamp(40px, 6vw, 76px); font-weight: 500; line-height: 1.05; text-shadow: 0 0 30px rgba(255, 190, 110, 0.25); }
+#cine .cine-rule { width: 180px; height: 1px; margin: 22px auto 16px; background: linear-gradient(90deg, transparent, #c9a45c, transparent); transform: scaleX(0); }
+#cine .cine-place { font-family: "Cormorant Garamond", Georgia, serif; font-style: italic; font-size: 19px; color: #b8a888; }
+/* film grain and a faint flicker, only on the black */
+#cine .cine-grain { position: absolute; inset: -50%; opacity: 0; animation: cine-grain 0.5s steps(4) infinite; }
+#cine.cine-dark .cine-grain { opacity: 1; }
+#cine.cine-dark .cine-card { animation: cine-flicker 3.2s infinite; }
+@keyframes cine-grain { 0% { transform: translate(0, 0); } 25% { transform: translate(-6%, 4%); } 50% { transform: translate(5%, -3%); } 75% { transform: translate(-3%, -6%); } 100% { transform: translate(0, 0); } }
+@keyframes cine-flicker { 0%, 100% { filter: brightness(1); } 47% { filter: brightness(1); } 48% { filter: brightness(0.82); } 50% { filter: brightness(1.04); } 83% { filter: brightness(0.93); } }
+@media (prefers-reduced-motion: reduce) { #cine .cine-grain, #cine.cine-dark .cine-card { animation: none; } }
+
+/* ---------- the loupe: the mouse pointer is a magnifying glass (gold when over something usable) ---------- */
+body.started, body.started * { cursor: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2234%22%20height%3D%2234%22%20viewBox%3D%220%200%2034%2034%22%3E%3Cline%20x1%3D%2220.5%22%20y1%3D%2220.5%22%20x2%3D%2231%22%20y2%3D%2231%22%20stroke%3D%22%232b1d14%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22/%3E%3Cline%20x1%3D%2220.5%22%20y1%3D%2220.5%22%20x2%3D%2230%22%20y2%3D%2230%22%20stroke%3D%22%23b08a3a%22%20stroke-width%3D%223.5%22%20stroke-linecap%3D%22round%22/%3E%3Ccircle%20cx%3D%2213%22%20cy%3D%2213%22%20r%3D%229%22%20fill%3D%22rgba%28255%2C255%2C255%2C0.08%29%22%20stroke%3D%22%232b1d14%22%20stroke-width%3D%224%22/%3E%3Ccircle%20cx%3D%2213%22%20cy%3D%2213%22%20r%3D%229%22%20fill%3D%22none%22%20stroke%3D%22%23f2e6d4%22%20stroke-width%3D%222%22/%3E%3Cpath%20d%3D%22M8.5%2010.5%20a5%205%200%200%201%204-3.5%22%20fill%3D%22none%22%20stroke%3D%22rgba%28255%2C255%2C255%2C0.8%29%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E") 13 13, zoom-in !important; }
+body.started.can-inspect, body.started.can-inspect *, body.started.loupe-hot, body.started.loupe-hot * { cursor: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2234%22%20height%3D%2234%22%20viewBox%3D%220%200%2034%2034%22%3E%3Ccircle%20cx%3D%2213%22%20cy%3D%2213%22%20r%3D%2211.5%22%20fill%3D%22none%22%20stroke%3D%22rgba%28255%2C190%2C90%2C0.55%29%22%20stroke-width%3D%223%22/%3E%3Cline%20x1%3D%2220.5%22%20y1%3D%2220.5%22%20x2%3D%2231%22%20y2%3D%2231%22%20stroke%3D%22%232b1d14%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22/%3E%3Cline%20x1%3D%2220.5%22%20y1%3D%2220.5%22%20x2%3D%2230%22%20y2%3D%2230%22%20stroke%3D%22%23b08a3a%22%20stroke-width%3D%223.5%22%20stroke-linecap%3D%22round%22/%3E%3Ccircle%20cx%3D%2213%22%20cy%3D%2213%22%20r%3D%229%22%20fill%3D%22rgba%28255%2C200%2C110%2C0.35%29%22%20stroke%3D%22%232b1d14%22%20stroke-width%3D%224%22/%3E%3Ccircle%20cx%3D%2213%22%20cy%3D%2213%22%20r%3D%229%22%20fill%3D%22none%22%20stroke%3D%22%23ffd27a%22%20stroke-width%3D%222%22/%3E%3Cpath%20d%3D%22M8.5%2010.5%20a5%205%200%200%201%204-3.5%22%20fill%3D%22none%22%20stroke%3D%22rgba%28255%2C255%2C255%2C0.8%29%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E") 13 13, zoom-in !important; }
+body.started button, body.started a { cursor: pointer !important; }
+
+/* in first person the aiming point is a small loupe too */
+#crosshair { background: transparent !important; border: 2px solid rgba(255, 236, 200, 0.85); box-shadow: 0 0 8px rgba(0, 0, 0, 0.6); width: 14px; height: 14px; margin: -7px 0 0 -7px; }
+#crosshair::after { content: ""; position: absolute; left: 11px; top: 11px; width: 8px; height: 3px; background: rgba(255, 236, 200, 0.85); transform: rotate(45deg); transform-origin: left center; border-radius: 2px; }
+body.first-person.can-inspect #crosshair { border-color: #ffd27a; box-shadow: 0 0 14px rgba(255, 190, 90, 0.9); background: rgba(255, 200, 110, 0.18) !important; width: 24px; height: 24px; margin: -12px 0 0 -12px; }
+body.first-person.can-inspect #crosshair::after { left: 19px; top: 19px; background: #ffd27a; }
+
+/* while you walk in first person, the subtitles would cover the room: the task at the top is enough */
+body.first-person #subtitle { opacity: 0 !important; }
+
+/* ---------- a choice in the story (src/ui/choice.js) ---------- */
+#choice { position: fixed; left: 50%; bottom: 4%; transform: translate(-50%, 12px); z-index: 40; width: min(92vw, 640px); padding: 22px 26px 20px; background: rgba(10, 7, 5, 0.88); border: 1px solid rgba(201, 164, 92, 0.45); text-align: center; opacity: 0; pointer-events: none; transition: opacity 0.35s, transform 0.35s; }
+#choice.visible { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+#choice .ch-q { margin: 0 0 16px; font-family: "Cormorant Garamond", Georgia, serif; font-size: 22px; color: #efe2c4; line-height: 1.35; }
+#choice .ch-q em { color: #d9b25f; font-style: italic; }
+#choice .ch-a { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+#choice button { font-family: "Special Elite", "Courier New", monospace; font-size: 14px; letter-spacing: 0.04em; color: #efe2c4; background: transparent; border: 1px solid rgba(201, 164, 92, 0.6); padding: 10px 18px; cursor: pointer; transition: background 0.2s, color 0.2s; }
+#choice button:hover, #choice button:focus-visible { background: #c9a45c; color: #140d08; outline: none; }
+
+/* ---------- the ending and the investigation board (src/ui/board.js) ---------- */
+#ending { position: fixed; inset: 0; z-index: 60; overflow-y: auto; background: rgba(6, 4, 3, 0.94); color: #efe2c4; opacity: 0; transition: opacity 1.2s; cursor: auto !important; }
+#ending * { cursor: auto !important; }
+#ending button { cursor: pointer !important; }
+#ending.visible { opacity: 1; }
+#ending .end-card { max-width: 640px; margin: 18vh auto 0; padding: 0 24px; text-align: center; }
+#ending .end-num { font-family: "Special Elite", "Courier New", monospace; letter-spacing: 0.3em; text-transform: uppercase; font-size: 13px; color: #c9a45c; }
+#ending h2 { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 500; font-size: clamp(42px, 6vw, 72px); margin: 10px 0 18px; }
+#ending .end-text { font-family: "Cormorant Garamond", Georgia, serif; font-size: 21px; line-height: 1.5; color: #d8cbb0; }
+#ending button { font-family: "Special Elite", "Courier New", monospace; font-size: 14px; color: #efe2c4; background: transparent; border: 1px solid rgba(201, 164, 92, 0.6); padding: 11px 20px; margin: 26px 6px 0; transition: background 0.2s, color 0.2s; }
+#ending button:hover, #ending button:focus-visible { background: #c9a45c; color: #140d08; outline: none; }
+#ending .end-board { max-width: 1080px; margin: 0 auto; padding: 48px 28px 60px; background: radial-gradient(circle at 30% 20%, #8a6440 0%, #6a4a2e 55%, #4e3420 100%); box-shadow: inset 0 0 80px rgba(0,0,0,0.6); min-height: 100vh; }
+#ending .end-board header { text-align: center; margin-bottom: 10px; }
+#ending h3 { font-family: "Cormorant Garamond", Georgia, serif; font-size: 44px; font-weight: 500; margin: 0; color: #f6ead0; text-shadow: 0 2px 6px rgba(0,0,0,0.5); }
+#ending h4 { font-family: "Special Elite", "Courier New", monospace; letter-spacing: 0.25em; text-transform: uppercase; font-size: 12px; color: #f0d9a8; margin: 30px 0 12px; }
+#ending .end-board header p { font-family: "Special Elite", monospace; color: #f0d9a8; }
+#ending .pins { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; }
+#ending .pin { position: relative; padding: 22px 16px 16px; background: #f1e7cf; color: #2a1e14; transform: rotate(var(--tilt)); box-shadow: 0 6px 14px rgba(0,0,0,0.45); font-family: "Cormorant Garamond", Georgia, serif; }
+#ending .pin::before { content: ""; position: absolute; top: 7px; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ff8a7a, #a0201a); box-shadow: 0 2px 3px rgba(0,0,0,0.5); }
+#ending .pin b { display: block; font-size: 19px; margin-bottom: 6px; }
+#ending .pin span { font-size: 15px; line-height: 1.35; }
+#ending .pin .pin-meta { display: block; font-family: "Special Elite", monospace; font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: #8a6a3a; margin-bottom: 4px; }
+#ending .pin.unknown { background: #d8ccb2; color: #6a5a48; }
+#ending .pin.unknown b { font-size: 28px; letter-spacing: 0.2em; }
+#ending footer { text-align: center; margin-top: 30px; }

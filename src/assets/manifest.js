@@ -24,4 +24,5 @@ export const PROPS = ["brain-jar", "microscope", "newspaper", "glial-board", "po
 // Rigged, animated characters (public/assets/actors/<name>.glb, e.g. from Sketchfab + Mixamo).
 // Add a name here once its file is in the folder; until then the story uses a low-poly figure
 // (src/characters/figure.js). Names used by the stories: carter, carnarvon, evelyn, worker, boy.
+// (the 3D Einstein made in Blender, tools/blender/einstein.py, is set aside: the characters stay 2D drawings)
 export const ACTORS = [];

@@ -17,7 +17,7 @@ export function createPrompt() {
         document.body.classList.remove("waiting");
         return;
       }
-      text.textContent = gate.prompt;
+      text.textContent = typeof gate.prompt === "function" ? gate.prompt() : gate.prompt; // (a prompt can depend on what you did)
       icon.textContent = ICONS[gate.kind] ?? "✦";
       bar.style.width = "0%";
       el.classList.add("visible");

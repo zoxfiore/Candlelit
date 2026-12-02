@@ -7,6 +7,11 @@
 //   3. On the bench, a folded letter: Einstein's last wish, again. Read it.
 //      When you put it down, it catches fire and burns away in your hands.
 //      ("No grave, no monument, no shrine." He got one anyway.)
+//   4. THE ENDING: a few seconds later, your ending (1 of 8, decided by everything you did), then the
+//      investigation board: every secret, found or "???", the hidden chapters, the endings you have seen.
+// ECHOES: the photo of Einstein's eyes hangs by the portrait if you took it (chapter 4); if you kept a
+//   jar (chapter 11), a guard's torch sweeps the vestibule; in the "No Shrine" ending, the central
+//   case stays dark.
 
 import * as THREE from "three";
 import { createSet } from "../../../src/world/set.js";
@@ -20,6 +25,49 @@ import { createFrame } from "../../../src/world/props.js";
 import { createShowcase, createRope, createBench, createSwitch, createJar, createTypewriter, createMicroscope } from "../../../src/world/props2.js";
 import { createLetter3D } from "../../../src/world/letter3d.js";
 import { flashNote, setTask } from "../../../src/ui/task.js";
+import { story } from "../../../src/story/state.js";
+import { canvasTexture } from "../../../src/world/procedural.js";
+import { showEnding } from "../../../src/ui/board.js";
+import { ENDINGS, SECRETS, BRANCHES, decideEnding, seenEndings, markEndingSeen } from "../endings.js";
+
+/** the end: the ending card, then the investigation board */
+function endTheStory() {
+  const id = decideEnding();
+  markEndingSeen(id);
+  showEnding({
+    ending: { ...ENDINGS[id], id },
+    endings: ENDINGS,
+    secrets: SECRETS,
+    branches: BRANCHES,
+    has: (f) => story.has(f),
+    seen: seenEndings(),
+    onReplay: () => {
+      story.reset();
+      history.scrollRestoration = "manual";
+      window.scrollTo(0, 0);
+      location.reload();
+    },
+  });
+}
+
+/** the photo of the eyes (echo of chapter 4) */
+function eyesPhoto() {
+  return canvasTexture(320, 220, (c, w, h) => {
+    c.fillStyle = "#1a1a1a";
+    c.fillRect(0, 0, w, h);
+    for (const x of [100, 220]) {
+      const g = c.createRadialGradient(x, 110, 4, x, 110, 46);
+      g.addColorStop(0, "#111");
+      g.addColorStop(0.25, "#5a4a3a");
+      g.addColorStop(0.32, "#d8d4c8");
+      g.addColorStop(1, "#8a8a82");
+      c.fillStyle = g;
+      c.beginPath();
+      c.arc(x, 110, 46, 0, 7);
+      c.fill();
+    }
+  });
+}
 
 export function buildMuseum() {
   const set = createSet({ background: "#040303" });
@@ -147,6 +195,7 @@ export function buildMuseum() {
     letter.userData.open(camera, () => {
       const item = letter.userData.evidence;
       if (item) window.dispatchEvent(new CustomEvent("candlelit:found", { detail: item }));
+      setTimeout(endTheStory, 4500); // the letter has burnt: the story ends
     });
   };
 
@@ -157,14 +206,40 @@ export function buildMuseum() {
     { minX: -1.1, maxX: 1.1, minZ: 2.0, maxZ: 2.6 }, // bench
   );
 
+  // ---- ECHOES ----
+  const eyesFrame = createFrame(0.42, 0.29, eyesPhoto());
+  eyesFrame.position.set(1.35, 1.5, -2.4);
+  set.add(eyesFrame);
+  const eyesCard = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.07), new THREE.MeshStandardMaterial({ map: canvasTexture(300, 70, (c, w, h) => {
+    c.fillStyle = "#e8e0cc";
+    c.fillRect(0, 0, w, h);
+    c.fillStyle = "#2a1e14";
+    c.font = "16px Georgia";
+    c.fillText("Einstein's eyes. New York, 1955.", 12, 42);
+  }) }));
+  eyesCard.position.set(1.35, 1.18, -2.41);
+  set.add(eyesCard);
+  const torch = set.add(createSpot({ from: [0, 2.2, 8.2], to: [0, 0.4, 3], intensity: 0, angle: 0.25, shadows: false }));
+  let warned = false, ending = null;
+
   set.onUpdate((time, delta, t, ctx) => {
     camera = ctx.camera;
+    ending ??= t > 0.5 ? decideEnding() : null;
+    eyesFrame.visible = eyesCard.visible = story.has("photoEyes");
+    const kept = story.has("keptJar") && document.body.classList.contains("first-person");
+    torch.userData.light.intensity = kept ? 14 : 0;
+    if (kept) torch.userData.light.target.position.set(Math.sin(time * 0.6) * 3, 0.4, 3 + Math.cos(time * 0.4) * 1.5);
+    if (kept && !warned) {
+      warned = true;
+      flashNote("Footsteps in the vestibule. A guard's torch. The jar in your bag feels very heavy.");
+    }
     // the film (before first person): the central case is lit, like the old version
-    const film = !document.body.classList.contains("first-person") && !ctx.done(`explore-5`);
+    const film = !document.body.classList.contains("first-person") && !ctx.done(`explore-12`);
     for (const key of Object.keys(level)) {
       const goal = film ? (key === "center" ? 1 : 0.35) : target[key];
       level[key] += (goal - level[key]) * Math.min(1, delta * 2.5);
-      for (const s of spots[key]) s.userData.light.intensity = base.get(s) * level[key];
+      const dark = key === "center" && ending === "shrine" && !film ? 0.15 : 1; // No Shrine: the case stays dark
+      for (const s of spots[key]) s.userData.light.intensity = base.get(s) * level[key] * dark;
     }
     if (level.center > 0.5 && centralCase.userData.interact === tooDark) delete centralCase.userData.interact;
     if (level.center < 0.5 && !centralCase.userData.interact) centralCase.userData.interact = tooDark;

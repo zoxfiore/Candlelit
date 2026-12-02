@@ -235,49 +235,80 @@ export function createChalkboard() {
   const W = 2.0, H = 1.2;
   const frame = std("#5a3a22", { roughness: 0.6 });
   g.add(mesh(new THREE.BoxGeometry(W + 0.12, H + 0.12, 0.05), frame, 0, 0, -0.02));
-  const canvas = document.createElement("canvas");
-  canvas.width = 1024;
-  canvas.height = 614;
-  const c = canvas.getContext("2d");
-  c.fillStyle = "#1e2a24";
-  c.fillRect(0, 0, 1024, 614);
-  // old smudges of erased chalk
+  const layer = () => {
+    const cv = document.createElement("canvas");
+    cv.width = 1024;
+    cv.height = 614;
+    return cv;
+  };
+  // three layers: the slate (with old smudges), the equations in chalk, and what YOU write on it
+  const slate = layer(), chalk = layer(), doodle = layer(), canvas = layer();
+  const s = slate.getContext("2d");
+  s.fillStyle = "#1e2a24";
+  s.fillRect(0, 0, 1024, 614);
   for (let i = 0; i < 40; i++) {
-    c.fillStyle = `rgba(220,230,220,${0.02 + Math.random() * 0.03})`;
-    c.beginPath();
-    c.ellipse(Math.random() * 1024, Math.random() * 614, 40 + Math.random() * 120, 10 + Math.random() * 30, Math.random(), 0, 7);
-    c.fill();
+    s.fillStyle = `rgba(220,230,220,${0.02 + Math.random() * 0.03})`;
+    s.beginPath();
+    s.ellipse(Math.random() * 1024, Math.random() * 614, 40 + Math.random() * 120, 10 + Math.random() * 30, Math.random(), 0, 7);
+    s.fill();
   }
-  c.fillStyle = "rgba(236,240,230,0.9)";
-  c.font = "italic 64px Georgia";
-  c.fillText("E = mc²", 70, 130);
-  c.font = "italic 46px Georgia";
-  c.fillText("Gμν + Λgμν = (8πG / c⁴) Tμν", 70, 250);
-  c.fillText("Δt' = Δt / √(1 − v²/c²)", 70, 350);
-  c.font = "italic 38px Georgia";
-  c.fillText("unified field: ?", 600, 470);
-  c.fillText("?", 900, 540);
+  const k = chalk.getContext("2d");
+  k.fillStyle = "rgba(236,240,230,0.9)";
+  const rows = [];
+  const write = (text, font, x, y) => {
+    k.font = font;
+    k.fillText(text, x, y);
+    rows.push({ x: x - 10, y: y - 70, w: k.measureText(text).width + 30, h: 90 });
+  };
+  write("E = mc²", "italic 64px Georgia", 70, 130);
+  write("Gμν + Λgμν = (8πG / c⁴) Tμν", "italic 46px Georgia", 70, 250);
+  write("Δt' = Δt / √(1 − v²/c²)", "italic 46px Georgia", 70, 350);
+  write("unified field: ?", "italic 38px Georgia", 600, 470);
+  write("?", "italic 38px Georgia", 900, 540);
+  const c = canvas.getContext("2d");
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
+  let written = 1;
+  const compose = () => {
+    c.drawImage(slate, 0, 0);
+    // the equations appear row by row, from left to right, as if written in chalk
+    let left = written * rows.length;
+    for (const r of rows) {
+      const part = Math.min(1, Math.max(0, left));
+      if (part > 0) c.drawImage(chalk, r.x, r.y, r.w * part, r.h, r.x, r.y, r.w * part, r.h);
+      left -= 1;
+    }
+    c.drawImage(doodle, 0, 0);
+    texture.needsUpdate = true;
+  };
+  compose();
+  /** 0..1: how much of the equations is written (the story writes them as the narrator speaks) */
+  g.userData.setWritten = (amount) => {
+    const a = Math.round(Math.min(1, Math.max(0, amount)) * 120) / 120;
+    if (a === written) return;
+    written = a;
+    compose();
+  };
   const board = mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshStandardMaterial({ map: texture, roughness: 0.9 }), 0, 0, 0.006);
   g.add(board);
   g.add(mesh(new THREE.BoxGeometry(W, 0.03, 0.08), frame, 0, -H / 2 - 0.05, 0.04)); // chalk tray
   let last = null;
+  const d = doodle.getContext("2d");
   board.userData.draw = (uv, down) => {
     if (!down) {
       last = null;
       return;
     }
     const p = { x: uv.x * 1024, y: (1 - uv.y) * 614 };
-    c.strokeStyle = "rgba(240,244,236,0.85)";
-    c.lineWidth = 5;
-    c.lineCap = "round";
-    c.beginPath();
-    c.moveTo((last ?? p).x, (last ?? p).y);
-    c.lineTo(p.x, p.y);
-    c.stroke();
+    d.strokeStyle = "rgba(240,244,236,0.85)";
+    d.lineWidth = 5;
+    d.lineCap = "round";
+    d.beginPath();
+    d.moveTo((last ?? p).x, (last ?? p).y);
+    d.lineTo(p.x, p.y);
+    d.stroke();
     last = p;
-    texture.needsUpdate = true;
+    compose();
   };
   return g;
 }
