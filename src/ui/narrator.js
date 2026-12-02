@@ -10,7 +10,12 @@ function pickVoice() {
   return english.find((v) => preferred.some((p) => v.name.includes(p))) ?? english.find((v) => v.lang === "en-GB") ?? english[0] ?? null;
 }
 
-export function createNarrator() {
+/**
+ * voices: { "line text": "audio/lines/ch01-01.mp3", ... } (stories/<id>/voice.js, docs/VOICE-SCRIPT.md).
+ * When a chapter's line files exist, each line is spoken when its subtitle appears (sayLine), so the voice
+ * always matches the text, the choices and the scroll. Otherwise the chapter plays as before.
+ */
+export function createNarrator({ voices = {} } = {}) {
   const button = document.getElementById("mute");
   const speech = window.speechSynthesis ?? null;
   let audio = null;
@@ -19,11 +24,46 @@ export function createNarrator() {
   let voice = null;
   speech?.addEventListener?.("voiceschanged", () => (voice = pickVoice()));
 
+  let lineMode = false; // this chapter is spoken line by line
+  let lineAudio = null;
+  let pending = null; // the line on screen while we were still checking for the files
+  let token = 0;
+  const available = new Map(); // url -> Promise<boolean>
+
   const stopAll = () => {
     if (audio) audio.pause();
     audio = null;
+    if (lineAudio) lineAudio.pause();
+    lineAudio = null;
     speech?.cancel();
   };
+
+  /** does this chapter have its own line files? (we ask the server for its first one, once) */
+  function hasLineFiles(chapter) {
+    const url = (chapter.lines ?? []).map((l) => voices[l]).find(Boolean);
+    if (!url) return Promise.resolve(false);
+    if (!available.has(url)) {
+      available.set(
+        url,
+        fetch(url, { method: "HEAD" })
+          // (a dev server answers a missing file with the page itself: it must really be audio)
+          .then((r) => r.ok && (r.headers.get("content-type") ?? "").startsWith("audio"))
+          .catch(() => false),
+      );
+    }
+    return available.get(url);
+  }
+
+  function sayLine(text) {
+    pending = text;
+    if (!lineMode || !text || muted || !unlocked) return;
+    const url = voices[text];
+    if (!url) return;
+    if (lineAudio) lineAudio.pause();
+    lineAudio = new Audio(url);
+    lineAudio.volume = 0.95;
+    lineAudio.play().catch(() => {});
+  }
 
   function speak(chapter) {
     if (!speech) return;
@@ -43,6 +83,7 @@ export function createNarrator() {
     muted = !muted;
     button.textContent = muted ? "🔇" : "🔊";
     if (audio) audio.muted = muted;
+    if (lineAudio) lineAudio.muted = muted;
     if (muted) speech?.cancel();
   });
 
@@ -50,16 +91,30 @@ export function createNarrator() {
     unlock() {
       unlocked = true;
     },
+    sayLine,
     play(chapter) {
       stopAll();
+      lineMode = false;
       if (!unlocked || !chapter || muted) return;
-      if (!chapter.audio) {
-        speak(chapter);
-        return;
-      }
-      audio = new Audio(chapter.audio);
-      audio.volume = 0.9;
-      audio.play().catch(() => {}); // missing file or blocked: ignore
+      const mine = ++token;
+      hasLineFiles(chapter).then((yes) => {
+        if (mine !== token) return; // another chapter started meanwhile
+        if (yes) {
+          lineMode = true;
+          sayLine(pending); // the line already on screen
+        } else playWhole(chapter);
+      });
     },
   };
+
+  /** the chapter's own mp3, or the browser's voice reading all its lines */
+  function playWhole(chapter) {
+    if (!chapter.audio) {
+      speak(chapter);
+      return;
+    }
+    audio = new Audio(chapter.audio);
+    audio.volume = 0.9;
+    audio.play().catch(() => {}); // missing file or blocked: ignore
+  }
 }

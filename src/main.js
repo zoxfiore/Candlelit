@@ -15,7 +15,7 @@ import { createPost } from "./core/post.js";
 import { createCamera } from "./core/camera.js";
 import { handleResize } from "./core/resize.js";
 import { viewport } from "./core/viewport.js";
-import { QUALITY } from "./core/quality.js";
+import { QUALITY, createAdaptiveResolution } from "./core/quality.js";
 import { loadAssets } from "./assets/loader.js";
 
 import { createScroll } from "./story/scroll.js";
@@ -49,7 +49,7 @@ async function start() {
   const params = new URLSearchParams(window.location.search);
   const picked = await startScreen.pick(stories, params.get("story"));
   startScreen.preparing();
-  const { story, evidence, caseFile, hints = {} } = (await picked.load()).default;
+  const { story, evidence, caseFile, hints = {}, voices = {} } = (await picked.load()).default;
   document.documentElement.dataset.quality = QUALITY; // (phones: see core/quality.js)
   document.body.classList.toggle("touch", TOUCH);
   document.title = `Candlelit — ${picked.title} ${picked.subtitle}`;
@@ -63,6 +63,7 @@ async function start() {
   handleResize(renderer, camera);
 
   const post = createPost(renderer, camera); // bloom + film grain
+  const adaptive = createAdaptiveResolution((ratio) => post.setPixelRatio(ratio)); // sharper if the device can, smoother if not
   const input = createInput();
   const prompt = createPrompt();
   const firstPerson = createFirstPerson({ camera, canvas: renderer.domElement }); // walk with the candle
@@ -87,8 +88,8 @@ async function start() {
   const rail = createRail({ chapters: director.chapters, onJump: (c) => scroll.goTo(c.start + 0.08) });
 
   const titleCard = createTitleCard();
-  const subtitles = createSubtitles();
-  const narrator = createNarrator();
+  const narrator = createNarrator({ voices }); // one mp3 per line when they exist (docs/VOICE-SCRIPT.md)
+  const subtitles = createSubtitles({ onLine: (text) => narrator.sayLine(text) });
   const hud = createHud();
   const debug = createDebug(renderer);
 
@@ -135,6 +136,7 @@ async function start() {
     requestAnimationFrame(animate);
     timer.update(timestamp);
     const delta = Math.min(timer.getDelta(), 0.1); // avoid big jumps after the tab was hidden
+    adaptive.frame(timer.getDelta());
     const time = timer.getElapsed();
 
     // while reading a document, the story does not move

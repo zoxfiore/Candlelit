@@ -288,3 +288,89 @@ body.touch #crosshair {
     font-size: 12px;
   }
 }
+
+/* ---------- phones: documents, the microscope and the ending always fit the screen ----------
+   (desktop is unchanged: this only applies to narrow screens) */
+@media (max-width: 760px) {
+  /* a document taller than the screen starts at the TOP and scrolls (centred, its top was cut off) */
+  #inspect {
+    align-items: start;
+    align-content: start;
+    gap: 14px;
+    padding: 18px 14px calc(28px + env(safe-area-inset-bottom));
+  }
+  .in-sheet {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 34px 20px 24px;
+  }
+  .in-text {
+    font-size: 16px;
+    line-height: 1.6;
+  }
+  .kind-typed .in-text {
+    font-size: 13.5px;
+    overflow-wrap: anywhere;
+  }
+  .kind-letter .in-text {
+    font-size: 18px;
+    line-height: 1.8;
+    padding-top: 10px;
+  }
+  .kind-photo .in-doc {
+    min-height: 0;
+  }
+  .kind-photo img {
+    max-height: 42vh;
+  }
+  .in-stamp {
+    top: 10px;
+    right: 12px;
+    font-size: 12px;
+  }
+  .in-label {
+    max-width: none;
+  }
+  .in-title {
+    font-size: 26px;
+  }
+  /* the microscope: the round view fits the width, the help stays readable */
+  #microscope {
+    gap: 12px;
+    padding: 0 14px;
+  }
+  .ms-lens {
+    width: min(84vw, 56vh);
+  }
+  .ms-help {
+    font-size: 14px;
+    text-align: center;
+  }
+  /* the ending and the investigation board */
+  #ending .end-card {
+    margin-top: 9vh;
+    padding: 0 16px;
+  }
+  #ending .end-text {
+    font-size: 18px;
+  }
+  #ending .end-board {
+    padding: 28px 12px 40px;
+  }
+  #ending h3 {
+    font-size: 32px;
+  }
+  #ending .pins {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px;
+  }
+  #ending .pin b {
+    font-size: 16px;
+  }
+  #ending .pin span {
+    font-size: 13px;
+  }
+  #ending button {
+    min-height: 46px;
+  }
+}

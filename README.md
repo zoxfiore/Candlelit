@@ -37,7 +37,8 @@ Then open the address Vite prints (http://localhost:5173 by default).
 | | |
 |---|---|
 | **Scroll** | the film of the chapter (subtitles, camera moves) |
-| **W A S D** / **Z Q S D** / arrows | walk (first person) |
+| **W A S D** / **Z Q S D** / ↑ ↓ | walk (first person) |
+| **← →** | turn while you walk (first person) |
 | **Shift** | walk faster |
 | **Mouse** | look around (click once to lock the mouse, or hold and drag) |
 | **Click** | use / open / pick up what is under the loupe |

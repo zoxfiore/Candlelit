@@ -2,7 +2,8 @@
 // and you walk around the room with a candle in your hand to find the hidden clue.
 // When you have read the clue, the camera glides back into the film and the scroll is free again.
 //
-//   move      W A S D / Z Q S D (physical keys, so both keyboards work) or the arrow keys, Shift = faster
+//   move      W A S D / Z Q S D (physical keys, so both keyboards work) or ↑ ↓, Shift = faster
+//   turn      ← → (or the keys right of / left of W: E and Q), or the mouse
 //   look      mouse (pointer lock after a click), or drag on touch screens
 //   inspect   aim the small dot at a glowing clue and click
 //
@@ -20,6 +21,7 @@ import { createCandle } from "../lights/candle.js";
 const EYE = 1.55; // eye height in metres
 const WALK = 1.5; // m/s
 const RUN = 2.8;
+const TURN_SPEED = 2.0; // radians per second, with the ← → keys
 const HAND = new THREE.Vector3(0.2, -0.2, -0.52); // where the candle is held, in camera space
 
 const ease = (t) => t * t * (3 - 2 * t);
@@ -180,7 +182,11 @@ export function createFirstPerson({ camera, canvas }) {
       if (active && !reading) {
         // ---- walk ----
         let f = (keys.has("KeyW") || keys.has("ArrowUp") ? 1 : 0) - (keys.has("KeyS") || keys.has("ArrowDown") ? 1 : 0);
-        let s = (keys.has("KeyD") || keys.has("ArrowRight") ? 1 : 0) - (keys.has("KeyA") || keys.has("ArrowLeft") ? 1 : 0);
+        let s = (keys.has("KeyD") ? 1 : 0) - (keys.has("KeyA") ? 1 : 0);
+        // ← → TURN (they used to side-step): walking and turning at the same time needs no mouse, which
+        // matters on laptops whose touchpad is switched off while a key is held ("disable while typing")
+        const turn = (keys.has("ArrowLeft") || keys.has("KeyQ") ? 1 : 0) - (keys.has("ArrowRight") || keys.has("KeyE") ? 1 : 0);
+        if (turn) goalYaw += turn * TURN_SPEED * delta;
         let speed = keys.has("ShiftLeft") || keys.has("ShiftRight") ? RUN : WALK;
         // the touch joystick: pushed further = walks faster (a small dead zone in the middle)
         const stick = Math.hypot(stickMove.x, stickMove.y);

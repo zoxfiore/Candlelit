@@ -17,7 +17,7 @@ import { GTAOPass } from "three/examples/jsm/postprocessing/GTAOPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { ShaderPass } from "three/examples/jsm/postprocessing/ShaderPass.js";
-import { LOW, PIXEL_RATIO } from "./quality.js";
+import { LOW, pixelRatio } from "./quality.js";
 import { viewport, onViewportChange } from "./viewport.js";
 
 const NOISE = /* glsl */ `
@@ -154,6 +154,11 @@ export function createPost(renderer, camera) {
   ao.updatePdMaterial?.({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 12 });
   ao.blendIntensity = 0.9;
   const bloom = new UnrealBloomPass(size, 0.32, 0.4, 0.98); // strength, radius, threshold
+  if (LOW) {
+    // phones: the glow is computed at half size (4x fewer pixels; a glow is soft anyway)
+    const setSize = bloom.setSize.bind(bloom);
+    bloom.setSize = (w, h) => setSize(Math.ceil(w / 2), Math.ceil(h / 2));
+  }
   const grade = new ShaderPass(GradeShader);
   const nextCamera = new THREE.PerspectiveCamera(45, camera.aspect, camera.near, camera.far);
 
@@ -164,13 +169,18 @@ export function createPost(renderer, camera) {
   composer.addPass(grade);
 
   const resize = () => {
-    composer.setPixelRatio(PIXEL_RATIO);
+    composer.setPixelRatio(pixelRatio());
     composer.setSize(viewport.width, viewport.height);
   };
   resize();
   onViewportChange(resize);
 
   return {
+    /** draw more or fewer pixels (the adaptive resolution, see core/quality.js) */
+    setPixelRatio(ratio) {
+      renderer.setPixelRatio(ratio);
+      resize();
+    },
     bloom,
     film: grade,
     ao,

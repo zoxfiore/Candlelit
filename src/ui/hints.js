@@ -21,8 +21,9 @@ const CONTROLS = {
     ["⏳", "Keep your finger on it", "operate a machine"],
   ],
   desktop: [
-    ["⌨", "W A S D / arrows", "walk (Shift: faster)"],
-    ["🖱", "Mouse", "look around (click once to lock it)"],
+    ["⌨", "W A S D / Z Q S D, ↑ ↓", "walk (Shift: faster)"],
+    ["↔", "← →", "turn (while you walk)"],
+    ["🖱", "Mouse", "look around"],
     ["👆", "Click", "use what is under the loupe"],
     ["⏳", "Hold the button", "operate a machine"],
   ],
@@ -113,6 +114,11 @@ export function createHints({ hints = {}, touch = false }) {
       e.stopPropagation();
       mission.classList.remove("open");
       document.body.classList.remove("inspecting", "mission-open");
+      if (!touch) {
+        try {
+          document.querySelector("#app canvas")?.requestPointerLock?.()?.catch?.(() => {});
+        } catch {}
+      }
       since = performance.now();
     }, { once: true });
   }

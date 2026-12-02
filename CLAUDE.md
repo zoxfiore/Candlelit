@@ -56,6 +56,14 @@ Never push unfinished work to `main`: every push there goes live.
 - `src/ui/touchControls.js`: phones get a joystick (left thumb, lower screen), drag to look, tap an object to use
   it (aims where the finger is), keep the finger on it to hold (microtome). `firstPerson.look()` / `setMove()`;
   `input.js` ignores raw touches in first person (the taps come from touchControls).
+- Voice: one mp3 per subtitle line (`docs/VOICE-SCRIPT.md`, 136 lines, generated from the chapter texts;
+  `stories/einstein/voice.js` maps text -> `public/audio/lines/chXX-YY.mp3`). The narrator uses them when a
+  chapter's first line file exists, otherwise the old chapter mp3 / the browser's voice.
+- Desktop: ← → turn while walking (laptops often switch the touchpad off while a key is held); "Start" on the
+  mission card locks the mouse.
+- Phones: adaptive resolution (`createAdaptiveResolution` in `core/quality.js`: 0.65-2 by measured fps), bloom at
+  half size, documents / microscope / ending board fit the screen (`help.css`), the 3D letter backs off on
+  narrow screens (`letter3d.js`).
 - Phone basics from `synapse`: `core/viewport.js`, `core/quality.js` (+ `lightenScene` in the director's
   `buildSet`), `cameraRig.fitFov`, touch-friendly microscope.
 
