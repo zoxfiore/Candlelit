@@ -75,17 +75,9 @@ export function createFirstPerson({ camera, canvas }) {
     goalYaw -= e.movementX * 0.0022;
     goalPitch = THREE.MathUtils.clamp(goalPitch - e.movementY * 0.0022, -1.1, 1.1);
   });
-  window.addEventListener("touchmove", (e) => {
-    if (!active || !e.touches[0]) return;
-    const t = e.touches[0];
-    if (lastTouch) {
-      goalYaw -= (t.clientX - lastTouch.x) * 0.005;
-      goalPitch = THREE.MathUtils.clamp(goalPitch - (t.clientY - lastTouch.y) * 0.005, -1.1, 1.1);
-    }
-    lastTouch = { x: t.clientX, y: t.clientY };
-  }, { passive: true });
-  let lastTouch = null;
-  window.addEventListener("touchend", () => (lastTouch = null));
+  // touch screens: looking and walking come from ui/touchControls.js (a joystick for the left thumb,
+  // a drag to look), through look() and setMove() below
+  const stickMove = { x: 0, y: 0 };
   document.addEventListener("pointerlockchange", () => {
     document.body.classList.toggle("fp-locked", document.pointerLockElement === canvas);
   });
@@ -156,6 +148,17 @@ export function createFirstPerson({ camera, canvas }) {
       return blend > 0;
     },
     enter,
+    /** turn the view (touch: a drag on the screen), in radians */
+    look(dYaw, dPitch) {
+      if (!active) return;
+      goalYaw -= dYaw;
+      goalPitch = THREE.MathUtils.clamp(goalPitch - dPitch, -1.1, 1.1);
+    },
+    /** walk with a joystick: x = right, y = forward, both -1..1 */
+    setMove(x, y) {
+      stickMove.x = x;
+      stickMove.y = y;
+    },
     /** release the mouse (while reading a document) */
     release() {
       document.exitPointerLock?.();
@@ -176,9 +179,16 @@ export function createFirstPerson({ camera, canvas }) {
       const reading = document.body.classList.contains("inspecting"); // reading a letter, looking in a microscope...
       if (active && !reading) {
         // ---- walk ----
-        const f = (keys.has("KeyW") || keys.has("ArrowUp") ? 1 : 0) - (keys.has("KeyS") || keys.has("ArrowDown") ? 1 : 0);
-        const s = (keys.has("KeyD") || keys.has("ArrowRight") ? 1 : 0) - (keys.has("KeyA") || keys.has("ArrowLeft") ? 1 : 0);
-        const speed = keys.has("ShiftLeft") || keys.has("ShiftRight") ? RUN : WALK;
+        let f = (keys.has("KeyW") || keys.has("ArrowUp") ? 1 : 0) - (keys.has("KeyS") || keys.has("ArrowDown") ? 1 : 0);
+        let s = (keys.has("KeyD") || keys.has("ArrowRight") ? 1 : 0) - (keys.has("KeyA") || keys.has("ArrowLeft") ? 1 : 0);
+        let speed = keys.has("ShiftLeft") || keys.has("ShiftRight") ? RUN : WALK;
+        // the touch joystick: pushed further = walks faster (a small dead zone in the middle)
+        const stick = Math.hypot(stickMove.x, stickMove.y);
+        if (!f && !s && stick > 0.15) {
+          f = stickMove.y;
+          s = stickMove.x;
+          speed = WALK * Math.min(1, stick) * (stick > 0.95 ? 1.4 : 1);
+        }
         const wish = new THREE.Vector3(s, 0, -f);
         if (wish.lengthSq() > 0) wish.normalize().multiplyScalar(speed).applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw);
         vel.lerp(wish, 1 - Math.exp(-8 * delta)); // acceleration + friction

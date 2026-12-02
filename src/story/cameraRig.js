@@ -18,6 +18,17 @@ const curPos = new THREE.Vector3(0, 1.6, 5);
 const curLook = new THREE.Vector3(0, 1.2, 0);
 
 const ease = (t) => t * t * (3 - 2 * t); // smoothstep: slow start, slow end
+
+/**
+ * The shots were framed for a wide screen. On a phone held upright the same field of view shows a
+ * narrow slice of the room (the jar, the door... fall out of the picture), so in portrait we open the
+ * lens until the screen shows about as much width as a 4:5 picture would, never wider than 75°.
+ */
+function fitFov(fov, aspect) {
+  if (aspect >= 0.8) return fov;
+  const half = Math.atan((Math.tan(THREE.MathUtils.degToRad(fov) / 2) * 0.8) / aspect);
+  return Math.min(75, THREE.MathUtils.radToDeg(half * 2));
+}
 const easeIn = (t) => t * t * (2 - t); // slow start, keeps its speed at the end (no stop mid-chapter)
 const easeOut = (t) => t + t * t - t * t * t; // keeps its speed at the start, slow end
 
@@ -60,8 +71,9 @@ export function createCameraRig(camera) {
       cam.position.x += smoothMouse.x * 0.12;
       cam.position.y -= smoothMouse.y * 0.06;
       cam.lookAt(p.look);
-      if (cam.fov !== p.fov) {
-        cam.fov = p.fov;
+      const fov = fitFov(p.fov, cam.aspect);
+      if (cam.fov !== fov) {
+        cam.fov = fov;
         cam.updateProjectionMatrix();
       }
       cam.updateMatrixWorld();
@@ -97,8 +109,9 @@ export function createCameraRig(camera) {
       camera.position.y -= smoothMouse.y * 0.06;
       camera.lookAt(curLook);
 
-      if (Math.abs(camera.fov - fov) > 0.01) {
-        camera.fov = fov;
+      const lens = fitFov(fov, camera.aspect);
+      if (Math.abs(camera.fov - lens) > 0.01) {
+        camera.fov = lens;
         camera.updateProjectionMatrix();
       }
     },

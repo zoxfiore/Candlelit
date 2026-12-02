@@ -15,6 +15,7 @@ import { createCameraRig } from "./cameraRig.js";
 import { faceCamera } from "../characters/billboard.js";
 import { installEvidence } from "../world/evidence.js";
 import { setTask } from "../ui/task.js";
+import { lightenScene } from "../core/quality.js";
 
 const CURTAIN = 0.08; // the transition closes over the last 8 % of a chapter and opens over the first 8 %
 const smooth = (x) => x * x * (3 - 2 * x);
@@ -43,6 +44,7 @@ export function createDirector({ renderer, camera, story, post, input, prompt, e
   function buildSet(make, evidenceId) {
     const set = make();
     installEvidence(set, evidence.filter((e) => e.chapter === evidenceId));
+    lightenScene(set.scene); // phones: fewer and smaller shadows (see core/quality.js)
     if (renderer.compileAsync) renderer.compileAsync(set.scene, camera).catch(() => {});
     else renderer.compile(set.scene, camera);
     return set;

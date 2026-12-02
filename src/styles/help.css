@@ -1,0 +1,290 @@
+/* Help for the first-person tasks (ui/hints.js) and the touch controls (ui/touchControls.js).
+   Same look as the rest of the game: dark paper, gold, the typewriter font. Phone first. */
+
+/* ---------- the mission card: what to do, and how to move ---------- */
+#mission {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(6, 4, 3, 0.55);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+#mission.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+.mi-box {
+  width: min(520px, 100%);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 24px 24px 20px;
+  background: rgba(14, 10, 7, 0.95);
+  border: 1px solid rgba(201, 164, 92, 0.5);
+  box-shadow: 0 0 60px rgba(232, 184, 96, 0.12);
+  color: #efe2c4;
+}
+.mi-label {
+  font: 12px/1 "Special Elite", "Courier New", monospace;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: #c9a45c;
+}
+.mi-goal {
+  margin: 12px 0 18px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 23px;
+  line-height: 1.35;
+}
+.mi-goal em,
+.mi-box em {
+  color: #d9b25f;
+}
+.mi-controls {
+  list-style: none;
+  margin: 0 0 14px;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.mi-controls li {
+  display: grid;
+  grid-template-columns: 30px auto 1fr;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+}
+.mi-controls b,
+.mi-short b,
+.mi-tip b {
+  color: #d9b25f;
+  font-weight: 600;
+}
+.mi-controls li span:last-child {
+  color: #b9a68c;
+}
+.mi-icon {
+  font-size: 18px;
+  text-align: center;
+}
+.mi-short {
+  margin: 0 0 14px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #b9a68c;
+}
+.mi-tip {
+  margin: 0 0 18px;
+  font-size: 14px;
+  color: #b9a68c;
+}
+.mi-start {
+  width: 100%;
+  min-height: 50px;
+  border: none;
+  background: #c9a45c;
+  color: #140d08;
+  font: 600 16px "Special Elite", "Courier New", monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+/* ---------- the 💡 hint button and card ---------- */
+#hint-btn {
+  position: fixed;
+  top: 92px;
+  left: 50%;
+  z-index: 32;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 6px 16px 6px 12px;
+  transform: translateX(-50%);
+  border: 1px solid rgba(201, 164, 92, 0.55);
+  border-radius: 999px;
+  background: rgba(14, 10, 7, 0.85);
+  color: #efe2c4;
+  font: 13px "Special Elite", "Courier New", monospace;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s, background 0.2s;
+}
+#hint-btn.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+#hint-btn:hover {
+  background: rgba(60, 40, 20, 0.95);
+}
+#hint-btn.stuck {
+  border-color: #e8b860;
+  animation: hint-glow 1.6s infinite;
+}
+@keyframes hint-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(232, 184, 96, 0.5); }
+  50% { box-shadow: 0 0 22px 4px rgba(232, 184, 96, 0.45); }
+}
+body.inspecting #hint-btn {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+#hint-card {
+  position: fixed;
+  top: 142px;
+  left: 50%;
+  z-index: 33;
+  width: min(440px, calc(100vw - 32px));
+  box-sizing: border-box;
+  padding: 14px 18px 16px;
+  transform: translate(-50%, -8px);
+  background: rgba(14, 10, 7, 0.95);
+  border: 1px solid rgba(201, 164, 92, 0.5);
+  color: #efe2c4;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s, transform 0.3s;
+}
+#hint-card.open {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  pointer-events: auto;
+}
+body.inspecting #hint-card {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+.hc-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.hc-count {
+  font: 11px "Special Elite", "Courier New", monospace;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #c9a45c;
+}
+.hc-close {
+  width: 36px;
+  height: 36px;
+  margin: -8px -10px -8px 0;
+  border: none;
+  background: none;
+  color: #b9a68c;
+  font-size: 24px;
+  cursor: pointer;
+}
+.hc-text {
+  margin: 8px 0 12px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 20px;
+  line-height: 1.35;
+}
+.hc-more {
+  min-height: 40px;
+  padding: 6px 14px;
+  border: 1px solid rgba(201, 164, 92, 0.6);
+  background: transparent;
+  color: #efe2c4;
+  font: 13px "Special Elite", "Courier New", monospace;
+  cursor: pointer;
+}
+.hc-more[hidden] {
+  display: none;
+}
+
+/* ---------- the touch joystick (left thumb) ---------- */
+#tc-stick {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 30;
+  width: 112px;
+  height: 112px;
+  margin: -56px 0 0 -56px;
+  border: 2px solid rgba(232, 184, 96, 0.35);
+  border-radius: 50%;
+  background: rgba(14, 10, 7, 0.25);
+  pointer-events: none;
+  opacity: 0;
+  /* where it waits (the ghost): bottom left */
+  transform: translate(92px, calc(100dvh - 175px));
+  transition: opacity 0.3s;
+}
+body.touch-play #tc-stick {
+  opacity: 0.45;
+}
+body.touch-play #tc-stick.held {
+  opacity: 0.95;
+  transition: none;
+}
+.tc-knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 46px;
+  height: 46px;
+  margin: -23px 0 0 -23px;
+  border-radius: 50%;
+  background: rgba(232, 184, 96, 0.85);
+  box-shadow: 0 0 18px rgba(232, 184, 96, 0.4);
+}
+.tc-label {
+  position: absolute;
+  left: 50%;
+  bottom: -22px;
+  transform: translateX(-50%);
+  font: 11px "Special Elite", "Courier New", monospace;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(239, 226, 196, 0.7);
+}
+#tc-stick.held .tc-label {
+  opacity: 0;
+}
+
+/* ---------- phones ---------- */
+#microscope {
+  touch-action: none; /* a drag on the view turns the focus, it does not scroll the page */
+}
+/* in first person the task sits at the top: the chapter title steps aside (on phones they overlap) */
+body.first-person #title-card {
+  opacity: 0 !important;
+}
+body.touch #crosshair {
+  display: none; /* on a phone you tap the object itself */
+}
+@media (max-width: 700px) {
+  .ft-text {
+    font-size: 18px;
+  }
+  #hint-btn {
+    top: 84px;
+  }
+  #hint-card {
+    top: 132px;
+  }
+  .mi-goal {
+    font-size: 21px;
+  }
+  /* Ahmed's choices (ui/choice.js): one answer per line, big enough for a thumb */
+  #choice .ch-a {
+    flex-direction: column;
+  }
+  #choice button {
+    min-height: 50px;
+    font-size: 15px;
+  }
+  #fp-hint {
+    font-size: 12px;
+  }
+}

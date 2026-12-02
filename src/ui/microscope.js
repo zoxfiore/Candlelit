@@ -2,6 +2,7 @@
 // Turn the focus knob (mouse wheel, or hold the button and move up / down) until the cells are sharp.
 // Hold it sharp for a moment -> onDone().
 
+import { TOUCH } from "./touchControls.js";
 import { tick } from "../audio/synth.js";
 
 export function openMicroscope(onDone) {
@@ -9,7 +10,7 @@ export function openMicroscope(onDone) {
   view.id = "microscope";
   view.innerHTML = `
     <div class="ms-lens"><canvas width="720" height="720"></canvas><div class="ms-ring"></div></div>
-    <div class="ms-help">Turn the focus: <b>mouse wheel</b>, or hold the button and move the mouse up / down</div>
+    <div class="ms-help">${TOUCH ? "Turn the focus: <b>drag up / down</b> on the view" : "Turn the focus: <b>mouse wheel</b>, or hold the button and move the mouse up / down"}</div>
     <div class="ms-meter"><span></span></div>`;
   document.body.append(view);
   document.body.classList.add("inspecting");

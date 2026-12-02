@@ -6,6 +6,7 @@
 //   input.keys      keys held now, e.g. input.keys.has("ArrowLeft")
 
 import * as THREE from "three";
+import { viewport } from "../core/viewport.js";
 
 export function createInput() {
   const input = {
@@ -18,12 +19,16 @@ export function createInput() {
     },
   };
   const move = (e) => {
-    input.pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
-    input.pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+    // the canvas starts at the top of the window and is viewport.height tall (see core/viewport.js)
+    input.pointer.x = (e.clientX / viewport.width) * 2 - 1;
+    input.pointer.y = -(e.clientY / viewport.height) * 2 + 1;
   };
   window.addEventListener("pointermove", move);
   window.addEventListener("pointerdown", (e) => {
     if (e.target.closest("button")) return; // clicks on the UI are not story clicks
+    // in first person on a touch screen, a finger can be walking or looking: the taps are decided by
+    // ui/touchControls.js (a tap that did not move), not by every touch that starts
+    if (e.pointerType === "touch" && document.body.classList.contains("first-person")) return;
     move(e);
     input.down = true;
     input.clicked = true;

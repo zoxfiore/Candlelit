@@ -17,6 +17,8 @@ import { GTAOPass } from "three/examples/jsm/postprocessing/GTAOPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { ShaderPass } from "three/examples/jsm/postprocessing/ShaderPass.js";
+import { LOW, PIXEL_RATIO } from "./quality.js";
+import { viewport, onViewportChange } from "./viewport.js";
 
 const NOISE = /* glsl */ `
   float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
@@ -145,7 +147,7 @@ const GradeShader = {
 
 export function createPost(renderer, camera) {
   const composer = new EffectComposer(renderer);
-  const size = new THREE.Vector2(window.innerWidth, window.innerHeight);
+  const size = new THREE.Vector2(viewport.width, viewport.height);
   const scenePass = new SceneMixPass();
   const ao = new SoftAOPass(new THREE.Scene(), camera, size.x, size.y);
   ao.updateGtaoMaterial({ radius: 0.45, distanceExponent: 1.5, thickness: 1.2, scale: 1.0, samples: 12 });
@@ -162,11 +164,11 @@ export function createPost(renderer, camera) {
   composer.addPass(grade);
 
   const resize = () => {
-    composer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
-    composer.setSize(window.innerWidth, window.innerHeight);
+    composer.setPixelRatio(PIXEL_RATIO);
+    composer.setSize(viewport.width, viewport.height);
   };
   resize();
-  window.addEventListener("resize", resize);
+  onViewportChange(resize);
 
   return {
     bloom,
@@ -187,7 +189,7 @@ export function createPost(renderer, camera) {
       scenePass.time = time;
       ao.scene = scene;
       ao.camera = camera;
-      ao.enabled = aoAmount > 0.01;
+      ao.enabled = !LOW && aoAmount > 0.01;
       ao.blendIntensity = 0.9 * aoAmount;
       if (next) {
         nextCamera.aspect = camera.aspect;

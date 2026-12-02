@@ -21,10 +21,13 @@ body {
 /* the three.js canvas */
 #app canvas {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
   width: 100vw;
   height: 100vh;
+  height: 100lvh; /* the large viewport: does not change when a phone's address bar slides in and out */
   display: block;
+  touch-action: pan-y; /* a vertical swipe scrolls the story; the page never zooms */
 }
 
 /* height is set in JS: one block of 100vh per "screen" of story */

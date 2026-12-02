@@ -29,15 +29,35 @@ Built from scratch with **three.js + Vite** (plain JavaScript modules, no framew
 - Code style: short files, plain functions (`createX()` factories returning an object), generous comments that
   explain *why*. Match the surrounding code.
 
-## Branches and deployment (as of 2026-12-01)
+## Branches and deployment (as of 2026-12-02)
 
 | Branch | What it is |
 |---|---|
-| `feature/interactive-story` | **Most recent work (Ahmed):** explorable rooms, first-person candle tasks, dissolve between chapters, live music, a second story (Tutankhamun). Likely base for SYNAPSE. |
-| `main` | Linear 12-chapter version with scroll gates ("Make the story interactive", `30cb4d8`) + docs. |
-| `old-version` | The version before any interactivity; was promoted to **Vercel production** on 2026-11-27. Check the Vercel dashboard for what is live now. |
+| **`clear-mobile`** | **The version we are going with.** A COPY of Ahmed's latest (`perf/faster-start`), unchanged gameplay, plus: clear instructions and 💡 hints for every puzzle, touch controls for phones, the phone basics (low quality, stable scroll). Ahmed's branches are never edited. |
+| `perf/faster-start` | Ahmed's latest: `main` + WebP pictures and scenes built on demand (fast start). |
+| `main` | Ahmed's branching version (hidden chapters, 8 endings, investigation board), merged by him on 2026-12-02. **Production on Vercel.** |
+| `feature/branching-story` / `feature/interactive-story` | Ahmed's earlier steps. |
+| `synapse` | Zohair's own branching experiment (neural-network map, 7 choices). Kept, not the chosen version. |
+| `old-version` | The version before any interactivity. |
 
-Vercel builds every push: `npm run build` → `dist/`. Pushes to non-production branches get a preview URL.
+### Workflow: preview first, then production
+1. Work and push on **`clear-mobile`**. Vercel builds every push and gives a **preview URL**
+   (Deployments tab, or `candlelit-git-clear-mobile-<account>.vercel.app`).
+2. **Test the preview on real phones** (see docs/MOBILE.md) and on desktop.
+3. When it's good (and Ahmed agrees): merge into **`main`** and push. Vercel deploys `main` to **production**.
+
+Never push unfinished work to `main`: every push there goes live.
+
+### What `clear-mobile` adds to Ahmed's game
+- `stories/einstein/hints.js`: 2-3 progressive hints per first-person task (nudge → how → solution), matched by
+  chapter title + the start of the task text (`setTask(...)` now announces each task: `candlelit:task` event).
+- `src/ui/hints.js`: the **mission card** when the candle is handed over (goal + controls of YOUR device) and the
+  **💡 Hint** button next to the task (glows after 30 s on the same task). `src/styles/help.css`.
+- `src/ui/touchControls.js`: phones get a joystick (left thumb, lower screen), drag to look, tap an object to use
+  it (aims where the finger is), keep the finger on it to hold (microtome). `firstPerson.look()` / `setMove()`;
+  `input.js` ignores raw touches in first person (the taps come from touchControls).
+- Phone basics from `synapse`: `core/viewport.js`, `core/quality.js` (+ `lightenScene` in the director's
+  `buildSet`), `cameraRig.fitFov`, touch-friendly microscope.
 
 ## How the engine works (short)
 
@@ -47,5 +67,10 @@ turns `scrollY / innerHeight` into a smoothed position in "screens" (and blocks 
 camera (`src/story/cameraRig.js`: key shots blended with smoothstep, damped follow), fades between chapters and
 renders only the current scene. Chapters are **data** in `stories/einstein/story.js`.
 
-For SYNAPSE, the director must stop computing one fixed timeline at start-up and instead **build the route as
-choices are made** (see docs/STORY-TREE.md §9).
+(The SYNAPSE experiment lives on the `synapse` branch; see its CLAUDE.md.)
+
+**Testing safely:** the owner's laptop (NVIDIA + AMD) hard-froze once while the 3D page ran at full quality in the
+built-in browser pane with fast jumps between rooms. Test in `?quality=low`, keep checks short, close the tab and stop
+the dev server right after.
+
+Still to do: real-phone tests on the Vercel preview; hints for the secrets are deliberately not given.

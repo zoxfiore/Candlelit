@@ -8,11 +8,14 @@
 import * as THREE from "three";
 import "./styles/base.css";
 import "./styles/overlays.css";
+import "./styles/help.css";
 
 import { createRenderer } from "./core/renderer.js";
 import { createPost } from "./core/post.js";
 import { createCamera } from "./core/camera.js";
 import { handleResize } from "./core/resize.js";
+import { viewport } from "./core/viewport.js";
+import { QUALITY } from "./core/quality.js";
 import { loadAssets } from "./assets/loader.js";
 
 import { createScroll } from "./story/scroll.js";
@@ -31,6 +34,8 @@ import { createNarrator } from "./ui/narrator.js";
 import { createHud } from "./ui/hud.js";
 import { createDebug } from "./ui/debug.js";
 import { createPrompt } from "./ui/prompt.js";
+import { createTouchControls, TOUCH } from "./ui/touchControls.js";
+import { createHints } from "./ui/hints.js";
 import { createRail } from "./ui/rail.js";
 
 import stories from "../stories/index.js";
@@ -44,7 +49,9 @@ async function start() {
   const params = new URLSearchParams(window.location.search);
   const picked = await startScreen.pick(stories, params.get("story"));
   startScreen.preparing();
-  const { story, evidence, caseFile } = (await picked.load()).default;
+  const { story, evidence, caseFile, hints = {} } = (await picked.load()).default;
+  document.documentElement.dataset.quality = QUALITY; // (phones: see core/quality.js)
+  document.body.classList.toggle("touch", TOUCH);
   document.title = `Candlelit — ${picked.title} ${picked.subtitle}`;
   document.querySelector("#casefile .cf-label").textContent = caseFile;
   const mainEvidence = evidence.filter((e) => typeof e.chapter === "number"); // (branch chapters have their own clues)
@@ -59,6 +66,8 @@ async function start() {
   const input = createInput();
   const prompt = createPrompt();
   const firstPerson = createFirstPerson({ camera, canvas: renderer.domElement }); // walk with the candle
+  const touch = createTouchControls({ input, firstPerson }); // phones: a joystick, drag to look, tap to use
+  const help = createHints({ hints, touch: touch.enabled }); // the mission card and the 💡 hints
   const transition = createTransition(); // the cinematic transition between the chapters
   const director = createDirector({ renderer, camera, story, post, input, prompt, evidence, firstPerson, transition }); // builds every set of the story
   const scroll = createScroll(director.totalScreens);
@@ -85,6 +94,7 @@ async function start() {
 
   // when a new chapter starts: new title, new voice-over, new debug sliders
   director.onChapterChange((chapter) => {
+    help.setChapter(chapter);
     titleCard.show(chapter);
     rail.show(chapter);
     narrator.play(chapter);
@@ -99,7 +109,14 @@ async function start() {
   window.addEventListener("wheel", block, { passive: false });
   window.addEventListener("touchmove", block, { passive: false });
   window.addEventListener("keydown", (e) => SCROLL_KEYS.has(e.key) && block(e));
-  new MutationObserver(() => document.documentElement.classList.toggle("no-scroll", playing())).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  let wasFirstPerson = false;
+  new MutationObserver(() => {
+    document.documentElement.classList.toggle("no-scroll", playing());
+    // the candle is handed to you: first, what to do and how (the mission card)
+    const fp = document.body.classList.contains("first-person");
+    if (fp && !wasFirstPerson) help.mission(director.current);
+    wasFirstPerson = fp;
+  }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
 
   // when a first-person task is done, the film continues on its own (scroll again to take over)
   window.addEventListener("candlelit:taskdone", (e) => {
@@ -122,14 +139,18 @@ async function start() {
 
     // while reading a document, the story does not move
     const paused = inspect.open;
-    if (paused && Math.abs(window.scrollY / (window.innerHeight || 1) - scroll.current) > 0.01) scroll.jumpTo(scroll.current);
+    if (paused && Math.abs(window.scrollY / viewport.height - scroll.current) > 0.01) scroll.jumpTo(scroll.current);
     const screens = paused ? scroll.current : scroll.update(delta, director.limit(scroll.current));
+    touch.update(); // the joystick's walk, before the first person moves
     const { chapter, t } = director.update(screens, time, delta);
-    if (firstPerson.active) input.pointer.set(0, 0); // in first person you aim with the centre of the screen
+    // in first person you aim with the centre of the screen (or, on a phone, where the finger taps)
+    if (firstPerson.active && !touch.ownsPointer) input.pointer.set(0, 0);
     const wasOpen = inspect.open;
     inspect.update();
     if (inspect.open && !wasOpen) firstPerson.release(); // free the mouse to read
     input.endFrame();
+    touch.endFrame();
+    help.update();
     subtitles.update(chapter, t);
     hud.update(screens, director.totalScreens);
     cursor.update(delta);
