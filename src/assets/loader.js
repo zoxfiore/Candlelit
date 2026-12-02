@@ -34,8 +34,8 @@ export function loadAssets(onProgress) {
   for (const name of ACTORS) {
     gltfLoader.load(`assets/actors/${name}.glb`, (gltf) => (actors[name] = gltf), undefined, () => {}); // missing = use the figure
   }
-  for (const name of CHARACTERS) images[name] = loadImage(textureLoader, `assets/characters/${name}.png`);
-  for (const name of PROPS) images[name] = loadImage(textureLoader, `assets/props/${name}.png`);
+  for (const name of CHARACTERS) images[name] = loadImage(textureLoader, `assets/characters/${name}.webp`);
+  for (const name of PROPS) images[name] = loadImage(textureLoader, `assets/props/${name}.webp`);
 
   // resolves when every file is loaded
   return new Promise((resolve) => (manager.onLoad = resolve));

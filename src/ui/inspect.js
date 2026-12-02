@@ -48,7 +48,7 @@ export function createInspect({ total, camera, getScene, input, isBlocked }) {
     sheet.className = `in-sheet kind-${item.kind}`;
     doc.innerHTML =
       item.kind === "photo"
-        ? `<img src="assets/props/${item.image}.png" alt="${escape(item.title)}" />`
+        ? `<img src="assets/props/${item.image}.webp" alt="${escape(item.title)}" />`
         : `<div class="in-text">${escape(item.body).replace(/\n/g, "<br />")}</div>`;
     stamp.textContent = `Exhibit ${String(item.exhibit).padStart(2, "0")}`;
     title.textContent = item.title;
