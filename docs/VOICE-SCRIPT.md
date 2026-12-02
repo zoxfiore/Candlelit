@@ -1,17 +1,21 @@
 # Voice script: one mp3 per sentence
 
-**136 short files.** Each sentence of the subtitles gets its own mp3, and the game plays it when its
-subtitle appears. So the voice always says exactly what is on screen, follows your choices (the lines marked
+**15 files: one per chapter** (136 lines in all). The game cuts each file into its lines and plays each
+line when its subtitle appears. So the voice always says exactly what is on screen, follows your choices (the lines marked
 *instead of…*), and stays in time with your scrolling.
 
-## How to record
-- **One mp3 per line**, named **exactly** like the File column (`ch01-01.mp3`, `ch02-alt1.mp3`...).
-- **The same voice** for everything (the one used for the old chapter files, if you can), calm, like a documentary.
-- Say only the sentence: no music, no sound effects (the game already plays its music).
-- A short silence (about 0.2 s) at the start and the end is fine.
-- Put all the files in **`public/audio/lines/`** (or send them to Claude to add).
-- Missing files are not a problem: a chapter without its files keeps its old chapter mp3 (or the browser's
-  voice for the 3 hidden chapters), so you can deliver them in several batches.
+## How to record: ONE mp3 per chapter (the simple way)
+- **One mp3 per chapter**, named after the chapter number: `chapter-01.mp3` … `chapter-12.mp3`, and
+  `chapter-06b.mp3`, `chapter-10b.mp3`, `chapter-11b.mp3` for the hidden chapters.
+- Read the lines **in the order of the table**, **including the `alt` lines at the end** of the chapter.
+- Leave a **clear pause of about 1 second between two lines** (longer than the small pauses inside a sentence).
+  The game finds these pauses and cuts the file into lines by itself, so each line still plays when its
+  subtitle appears.
+- **The same voice** for everything, calm, like a documentary. No music, no sound effects.
+- Put the files in **`public/audio/voice/`** (or send them to Claude to add).
+- A chapter whose file is missing, or has fewer pauses than lines, keeps its old voice: nothing breaks.
+
+*(Other way, if you prefer: one mp3 per line, named like the File column, in `public/audio/lines/`.)*
 
 **Chapters with no voice at all today: 3** (the hidden ones: 6b The Court, 10b The River, 11b The Vault, Again).
 **Chapters whose voice is incomplete: all the other 12** (the text was extended after the mp3s were recorded).
