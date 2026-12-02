@@ -3,25 +3,26 @@
 // A real house now: the study (where the film happens) and, through a doorway, the living room,
 // with walls on every side, a ceiling, windows onto the night, and many things to look at and use.
 //
-// INTERACTION 1, gate "wish": the room is dark and YOU hold a candle (it follows the mouse).
-//   Bring it close to the folded letter on the desk -> the letter glows, the desk candle lights up,
-//   the house is revealed.
-// INTERACTION 2, first person: walk around the house. Pick up the letter: it rises to your eyes,
-//   unfolds, and Einstein's last wish writes itself in ink. Also: open the drawers, spin the globe,
-//   write on the blackboard, turn on the radio, play the violin, switch the lamp.
+// THE FILM: Einstein walks into his study, the equations write themselves on the board, then he
+//   dies: the desk candle goes out, a wisp of smoke, only the moonlight is left.
+// THE SEARCH (first person, a candle in your hand): he hid two letters in the house, his last wish
+//   and a letter to his son, each in one of five places that change every game. The first one you
+//   find ends the chapter; the story remembers which one it was.
+// Also to use: drawers, the globe, the blackboard, the radio, the violin, the lamps, the books.
 
 import * as THREE from "three";
 import { createSet } from "../../../src/world/set.js";
 import { placeModel, placeWindow } from "../../../src/world/models.js";
 import { placeCharacter } from "../../../src/characters/cast.js";
 import { createCandle } from "../../../src/lights/candle.js";
-import { flicker } from "../../../src/lights/flicker.js";
 import { createAmbient, createMoonlight } from "../../../src/lights/lamps.js";
 import { getImage, getTexture } from "../../../src/assets/loader.js";
 import { createLayout } from "../../../src/world/layout.js";
 import { furnishRoom } from "../../../src/world/furnish.js";
 import { canvasTexture } from "../../../src/world/procedural.js";
 import { createLetter3D } from "../../../src/world/letter3d.js";
+import { story } from "../../../src/story/state.js";
+import { flashNote } from "../../../src/ui/task.js";
 import {
   createBooks, createPapers, createPipe, createViolin, createClock, createRadio, createGlobe,
   createDrawers, createChalkboard, createRug, createFrame, createStandingLamp, createMusicStand,
@@ -121,19 +122,20 @@ export function buildStudy() {
   portrait.rotation.y = -Math.PI / 2;
   set.add(portrait);
 
-  // the letter, folded in three, on the desk
+  // his last wish: it is hidden somewhere in the house (see THE TWO HIDDEN LETTERS below)
   const letter = createLetter3D({
     date: "Princeton, April 1955",
     lines: ["No grave.", "No monument.", "No place where people", "come to worship me.", "", "Burn my body,", "scatter the ashes", "in secret."],
     signature: "A. Einstein",
   });
-  letter.position.set(-1.05, 0.79, -0.72);
-  letter.rotation.set(-Math.PI / 2, 0, 0.25);
   letter.userData.info = "note";
+  letter.visible = false; // (a hidden clue also hides its glint)
   set.add(letter);
 
-  // Einstein himself
-  placeCharacter(set, "einstein", 0.4, -1.1);
+  // Einstein himself (a 2D drawing): he walks in from the living room at the start of the film
+  const einstein = placeCharacter(set, "einstein", 0.4, -1.1);
+  einstein.material.transparent = true;
+  const enterFrom = new THREE.Vector3(3.0, 0, 1.1), standAt = new THREE.Vector3(0.4, 0, -1.1);
 
   // ---------------- the living room ----------------
   placeModel(set, "sofa", 6.2, -1.9);
@@ -172,6 +174,110 @@ export function buildStudy() {
   cabinet2.position.set(8.6, 0, 1.6);
   cabinet2.rotation.y = -Math.PI / 2;
   set.add(cabinet2);
+  // a few books on the chest of drawers in the bedroom
+  const books3 = createBooks(0.7, { seed: 33 });
+  books3.position.set(-3.95, 0.86, 2.1);
+  set.add(books3);
+
+  // ---------------- THE TWO HIDDEN LETTERS ----------------
+  // Einstein left two letters in the house: his LAST WISH and a letter to his SON. Each one is hidden
+  // in one of five places, chosen at random for this playthrough (story.pick: two players never search
+  // the same spots). Nothing shows them: only the right book / drawer glows faintly when you look at
+  // it closely with the candle. The first letter you find ends the search, and the story remembers
+  // WHICH one you found (the next chapters change with it).
+  //   behind a book:  the study shelf, the living-room shelf, the bedroom chest
+  //   in a drawer:    the study chest of drawers, the living-room cabinet
+  const paperMat = new THREE.MeshStandardMaterial({ color: "#e8dcc0", roughness: 0.9, emissive: "#ffd090", emissiveIntensity: 0.2 });
+  const sealMat = new THREE.MeshStandardMaterial({ color: "#8a1414", roughness: 0.5 });
+  function makeEnvelope() {
+    const env = new THREE.Group();
+    const paper = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.115, 0.004), paperMat);
+    env.add(paper);
+    const seal = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.004, 16), sealMat);
+    seal.rotation.x = Math.PI / 2;
+    seal.position.set(0, -0.01, 0.004);
+    env.add(seal);
+    env.add(new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.2, 0.08), new THREE.MeshBasicMaterial({ visible: false }))); // easy to click
+    return env;
+  }
+  const bookSpot = (row) => {
+    const books = row.children.filter((b) => b.userData.interact);
+    const book = books[Math.floor(books.length / 2)];
+    return { kind: "book", row, trigger: book, glow: book };
+  };
+  const drawerSpot = (chest) => {
+    const drawer = chest.children.filter((c) => c.userData.interact).at(-1); // the top drawer
+    const front = drawer.children[0];
+    front.material = front.material.clone(); // so only THIS drawer can glow
+    return { kind: "drawer", drawer, trigger: drawer, glow: front, floor: -front.geometry.parameters.height / 2 + 0.03 };
+  };
+  const spots = [bookSpot(shelfBooks), bookSpot(books2), bookSpot(books3), drawerSpot(drawers), drawerSpot(cabinet)];
+  const wishSpot = story.pick("ch1.wishSpot", spots);
+  const sonSpot = story.pick("ch1.sonSpot", spots.filter((s) => s !== wishSpot));
+
+  const sonLetter = createLetter3D({
+    date: "Princeton, April 1955",
+    lines: ["My dear Hans Albert,", "", "When they come to ask", "for my notes, my violin,", "or anything of me,", "say no. Let me go quietly.", "", "Your father"],
+    signature: "",
+  });
+  sonLetter.visible = false;
+  set.add(sonLetter);
+
+  let camera = null;
+  let searchOver = false; // one letter found: the search is over
+  const hidden = [];
+  /** hide `paperLetter` at `spot`; onRead() when it has been read */
+  function hide(spot, paperLetter, onRead) {
+    const env = makeEnvelope();
+    const h = { spot, env, out: 0 };
+    hidden.push(h);
+    if (spot.kind === "book") {
+      // behind the book: pull the book and the envelope slides up out of the row
+      env.position.set(spot.trigger.position.x, 0.03, spot.trigger.position.z + 0.02);
+      env.rotation.x = -0.18;
+      env.visible = false;
+      spot.row.add(env);
+      const pull = spot.trigger.userData.interact;
+      spot.trigger.userData.interact = () => {
+        if (env.visible) return env.userData.interact(); // the book sticks out in front: it opens the letter too
+        pull();
+        if (!searchOver) {
+          env.visible = true;
+          flashNote("Something was hidden behind this book...");
+        }
+      };
+    } else {
+      // lying at the bottom of the drawer: open the drawer and it is there
+      env.position.set(-0.12, spot.floor, 0.06); // in the part of the drawer that comes out
+      env.rotation.x = -Math.PI / 2;
+      env.rotation.z = 0.3;
+      spot.drawer.add(env);
+    }
+    env.userData.interact = () => {
+      if (!camera || searchOver) return;
+      searchOver = true;
+      for (const o of hidden) o.spot.glow.material.emissiveIntensity = 0;
+      env.visible = false;
+      env.getWorldPosition(paperLetter.position);
+      paperLetter.visible = true;
+      paperLetter.userData.open(camera, () => {
+        onRead();
+        // either letter ends the search: the case file gets Einstein's wish, the film goes on
+        const item = letter.userData.evidence;
+        if (item) window.dispatchEvent(new CustomEvent("candlelit:found", { detail: item }));
+      });
+    };
+  }
+  hide(wishSpot, letter, () => {
+    story.set("readWish");
+    story.add("respect", 1);
+  });
+  hide(sonSpot, sonLetter, () => {
+    story.set("letterToSon");
+    story.add("respect", 1);
+    story.add("secret", 1);
+    flashNote("A letter to his son. Somebody should know about it.");
+  });
 
   // first person: the plan gives the walls; we add the big furniture you cannot walk through
   scene.userData.noWalk.push(
@@ -180,73 +286,78 @@ export function buildStudy() {
   );
 
   // ---------------- light ----------------
-  const ambient = set.add(createAmbient(0.12));
-  const deskCandle = set.add(createCandle({ intensity: 0, shadows: true }));
-  deskCandle.position.set(-1.5, 0.78, -0.9);
-  deskCandle.visible = false;
-  const moon = set.add(createMoonlight({ from: [-7, 4, -0.4], to: [0, 0, -0.8], intensity: 0.35 }));
-
-  // YOUR candle (before first person) is the candle cursor on the screen: here we only add its
-  // LIGHT, a warm flickering point light that follows the mouse in the room (no floating candle)
-  const hand = new THREE.PointLight("#ffa456", 5.5, 8, 2);
-  hand.castShadow = true;
-  hand.shadow.mapSize.set(512, 512);
-  hand.shadow.bias = -0.002;
-  hand.shadow.radius = 4;
-  set.add(hand);
+  // the house is lit by the desk candle, the lamps and the moon; it goes dark when he dies,
+  // and then YOU walk through it with a candle in your hand (first person)
+  const ambient = set.add(createAmbient(0.77));
+  const deskCandle = set.add(createCandle({ intensity: 2.2, shadows: true }));
+  deskCandle.position.set(-0.55, 0.78, -1.3); // on the bare corner of the desk, away from the papers
+  const moon = set.add(createMoonlight({ from: [-7, 4, -0.4], to: [0, 0, -0.8], intensity: 0.75 }));
   const ray = new THREE.Raycaster();
-  const goal = new THREE.Vector3();
-  const roomMin = new THREE.Vector3(-3.1, 0.85, -2.1);
-  const roomMax = new THREE.Vector3(3.1, 2.3, 2.2);
-  hand.position.set(0, 1.3, 0.5);
-
-  let search = 0; // 0..1: how long the candle has been near the letter
-  let reveal = 0; // 0..1: the house lights up
-  let camera = null;
-  letter.userData.interact = () => {
-    if (!camera) return;
-    letter.userData.open(camera, () => {
-      // the letter is in the case file: the clue is found
-      const item = letter.userData.evidence;
-      if (item) window.dispatchEvent(new CustomEvent("candlelit:found", { detail: item }));
-    });
-  };
 
   set.onUpdate((time, delta, t, ctx) => {
     camera = ctx.camera;
-    const found = ctx.done("wish");
 
-    // 1. the hand candle follows the mouse (until the house is lit)
-    if (reveal < 1) {
+    // 1. the film: Einstein walks in, the equations write themselves
+    const step = (a, b) => THREE.MathUtils.smoothstep(t, a, b);
+    const walk = step(0.12, 0.27);
+    einstein.visible = t > 0.1;
+    einstein.position.lerpVectors(enterFrom, standAt, walk);
+    einstein.position.y = walk > 0 && walk < 1 ? Math.abs(Math.sin(time * 7)) * 0.025 : 0; // little steps
+    board.userData.setWritten(step(0.27, 0.38));
+
+    // 2. "...dies at 1:15 in the morning": the room darkens slowly, but the flame goes out in ONE
+    //    moment (like a real candle), only the moon is left, and he fades away
+    const death = step(0.77, 0.83);
+    const snuffed = t > 0.785;
+    deskCandle.userData.baseIntensity = snuffed ? 0 : 2.2;
+    deskCandle.visible = !snuffed;
+    ambient.intensity = 0.77 * (1 - 0.75 * death);
+    moon.userData.light.intensity = 0.75 * (1 + 0.6 * death);
+    einstein.material.opacity = 1 - step(0.78, 0.84);
+    // a thin wisp rises from the wick, curls and thins out
+    const wisp = THREE.MathUtils.clamp((t - 0.785) / 0.05, 0, 1);
+    smoke.visible = wisp > 0 && wisp < 1;
+    smoke.children.forEach((puff, i) => {
+      const a = THREE.MathUtils.clamp(wisp * 1.6 - i * 0.04, 0, 1); // each puff leaves the wick a little later
+      const h = a * 0.55;
+      puff.position.set(Math.sin(h * 9 + i) * 0.03 * a, h, Math.cos(h * 7 + i) * 0.02 * a);
+      puff.scale.setScalar(0.025 + h * 0.12);
+      puff.material.opacity = a > 0 && a < 1 ? Math.sin(a * Math.PI) * 0.22 : 0;
+    });
+
+    // 3. the search: the right book / drawer glows faintly when you look at it from close by
+    if (!searchOver && document.body.classList.contains("first-person")) {
       ray.setFromCamera(ctx.input.pointer, ctx.camera);
-      let distance = 2.6;
-      for (const hit of ray.intersectObjects(scene.children, true)) {
-        if (hit.object.userData.noHover || hit.object.isPoints) continue;
-        distance = Math.min(distance, hit.distance - 0.3);
-        break;
+      for (const { spot } of hidden) {
+        const hit = ray.intersectObject(spot.glow, true)[0];
+        const goal = hit && hit.distance < 2.4 ? 0.4 : 0;
+        const m = spot.glow.material;
+        m.emissive?.set("#ffb060");
+        m.emissiveIntensity += (goal - m.emissiveIntensity) * Math.min(1, delta * 5);
       }
-      goal.copy(ray.ray.origin).addScaledVector(ray.ray.direction, Math.max(0.8, distance)).clamp(roomMin, roomMax);
-      hand.position.lerp(goal, 1 - Math.exp(-8 * delta));
     }
-
-    // 2. searching: the letter "answers" when the light is close to it
-    if (!found) {
-      const near = ctx.gate === "wish" && hand.position.distanceTo(letter.position) < 0.6;
-      search = THREE.MathUtils.clamp(search + (near ? delta / 1.2 : -delta / 2), 0, 1);
-      if (ctx.gate === "wish") ctx.progress(search);
-      if (search >= 1) ctx.resolve("wish");
+    // an envelope behind a book slides up until it stands clear above the row
+    for (const h of hidden) {
+      if (h.spot.kind !== "book" || !h.env.visible) continue;
+      h.out = Math.min(1, h.out + delta * 1.5);
+      h.env.position.y = 0.03 + h.out * 0.36;
     }
-
-    // 3. reveal: the desk candle catches fire, the house appears, your candle goes out
-    if (found) reveal = Math.min(1, reveal + delta / 2.5);
-    const k = reveal * reveal * (3 - 2 * reveal);
-    deskCandle.visible = reveal > 0;
-    deskCandle.userData.baseIntensity = 5 * k;
-    ambient.intensity = (0.12 + 0.36 * k) * 1.6;
-    moon.userData.light.intensity = 0.35 + 0.4 * k;
-    hand.intensity = 5.5 * (1 - k) * flicker(time, 3.7);
-    hand.visible = k < 0.999;
+    paperMat.emissiveIntensity = 0.2 + 0.12 * Math.sin(time * 3);
   });
+
+  // a wisp of smoke when the candle goes out
+  const smokeTex = canvasTexture(64, 64, (g2) => {
+    const r = g2.createRadialGradient(32, 32, 0, 32, 32, 32);
+    r.addColorStop(0, "rgba(200,200,200,0.9)");
+    r.addColorStop(1, "rgba(200,200,200,0)");
+    g2.fillStyle = r;
+    g2.fillRect(0, 0, 64, 64);
+  });
+  const smoke = new THREE.Group();
+  for (let i = 0; i < 16; i++) smoke.add(new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeTex, color: "#b8b4ae", transparent: true, depthWrite: false, opacity: 0 })));
+  smoke.position.set(-0.55, 0.98, -1.3); // just above the wick
+  smoke.visible = false;
+  set.add(smoke);
 
   return set;
 }

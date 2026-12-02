@@ -228,8 +228,18 @@ export function createActor(name) {
     current?.fadeOut(fade);
     current = next;
   };
-  scene.userData.play(Object.keys(actions).find((n) => /idle/i.test(n)) ?? Object.keys(actions)[0]);
-  scene.userData.update = (time, delta = 0.016) => mixer.update(delta);
+  const idle = Object.keys(actions).find((n) => /idle/i.test(n)) ?? Object.keys(actions)[0];
+  const talk = Object.keys(actions).find((n) => /talk/i.test(n));
+  scene.userData.play(idle);
+  // alive: now and then he talks (explaining with his hands), then goes back to breathing quietly
+  let next = 4 + Math.random() * 4, talking = false;
+  scene.userData.update = (time, delta = 0.016) => {
+    mixer.update(delta);
+    if (!talk || time < next) return;
+    talking = !talking;
+    scene.userData.play(talking ? talk : idle, 0.8);
+    next = time + (talking ? 4 : 5 + Math.random() * 5);
+  };
   return scene;
 }
 

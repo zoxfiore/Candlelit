@@ -22,6 +22,7 @@ import { createFirstPerson } from "./story/firstPerson.js";
 import { createInspect } from "./ui/inspect.js";
 import { createCandleCursor } from "./ui/cursor.js";
 import { startMusic } from "./audio/music.js";
+import { createTransition } from "./ui/transition.js";
 
 import { createStartScreen } from "./ui/startScreen.js";
 import { createTitleCard } from "./ui/titleCard.js";
@@ -46,7 +47,8 @@ async function start() {
   const { story, evidence, caseFile } = (await picked.load()).default;
   document.title = `Candlelit — ${picked.title} ${picked.subtitle}`;
   document.querySelector("#casefile .cf-label").textContent = caseFile;
-  document.querySelector("#casefile .cf-count").textContent = `0 / ${evidence.length}`;
+  const mainEvidence = evidence.filter((e) => typeof e.chapter === "number"); // (branch chapters have their own clues)
+  document.querySelector("#casefile .cf-count").textContent = `0 / ${mainEvidence.length}`;
 
   // ---------- 3. setup ----------
   const renderer = createRenderer(document.getElementById("app"));
@@ -57,14 +59,15 @@ async function start() {
   const input = createInput();
   const prompt = createPrompt();
   const firstPerson = createFirstPerson({ camera, canvas: renderer.domElement }); // walk with the candle
-  const director = createDirector({ renderer, camera, story, post, input, prompt, evidence, firstPerson }); // builds every set of the story
+  const transition = createTransition(); // the cinematic transition between the chapters
+  const director = createDirector({ renderer, camera, story, post, input, prompt, evidence, firstPerson, transition }); // builds every set of the story
   const scroll = createScroll(director.totalScreens);
   // ?dev: handles for testing / rehearsing (the director: every chapter, its set and its scene)
-  if (params.has("dev")) Object.assign((window.candlelitDev ??= {}), { director, scroll });
+  if (params.has("dev")) Object.assign((window.candlelitDev ??= {}), { director, scroll, camera });
   director.onGate((gate) => prompt.show(gate));
 
   const inspect = createInspect({
-    total: evidence.length,
+    total: mainEvidence.length,
     camera,
     input,
     getScene: () => director.current?.set.scene,
@@ -102,7 +105,9 @@ async function start() {
   window.addEventListener("candlelit:taskdone", (e) => {
     const chapter = e.detail;
     document.documentElement.classList.remove("no-scroll"); // never stay locked after a task
-    setTimeout(() => scroll.autoplay(chapter.end + 0.35, 5), 900); // after the camera is back in the film
+    // the film plays the end of the chapter by itself, through the transition, into the next one
+    const to = chapter.end + 0.35;
+    setTimeout(() => scroll.autoplay(to, Math.max(4, (to - scroll.current) * 5)), 900);
   });
 
   // ---------- 4. the render loop (runs ~60 times per second) ----------

@@ -97,6 +97,10 @@ export function createInspect({ total, camera, getScene, input, isBlocked }) {
       for (const hit of raycaster.intersectObjects(scene.children, true)) {
         const o = hit.object;
         if (o.userData.noHover || o.isPoints || o.isSprite) continue;
+        // the raycaster also hits hidden things: skip anything hidden (itself or inside a hidden group)
+        let shown = true;
+        for (let p = o; p && shown; p = p.parent) shown = p.visible;
+        if (!shown) continue;
         if (o.userData.isSolidAt && hit.uv && !o.userData.isSolidAt(hit.uv)) continue;
         if (hit.distance > 3.2) break; // too far to reach
         // the object itself or one of its parents may be usable

@@ -19,7 +19,7 @@ export default [
     caption: "Einstein refused to become a relic. He wanted no place where people could come and worship him.",
   },
   {
-    id: "autopsy", chapter: 2, place: [2.2, 1.018, -2.25, 0.1], kind: "typed", reconstructed: true, // inside the locked cabinet
+    id: "autopsy", chapter: 2, attach: "report", kind: "typed", reconstructed: true, // on the work table, after the choice
     title: "Autopsy report", date: "April 18, 1955",
     body: "PRINCETON HOSPITAL — PATHOLOGY\n\nSubject: EINSTEIN, Albert. Age 76.\nPathologist: T. S. HARVEY, M.D.\n\nCause of death: rupture of an\nabdominal aortic aneurysm.\n\nBrain: removed. Weight 1,230 g.\nRetained for study.",
     caption: "The report explains the death in two lines. The last line is the one that will follow Harvey for 43 years.",
@@ -30,7 +30,7 @@ export default [
     caption: "The family learned that the brain had been kept the same way everyone else did: by reading about it.",
   },
   {
-    id: "safe", chapter: 4, place: [2.6, 1.248, 2.04, 1.57], kind: "typed", reconstructed: true, // on top of box 17, once it slides out
+    id: "safe", chapter: 4, place: [2.68, 1.248, 2.13, 1.57], kind: "typed", reconstructed: true, // on top of box 17, once it slides out
     title: "Safe-deposit receipt", date: "New York City",
     body: "BANK — SAFE-DEPOSIT DEPARTMENT\n\nBox holder: Dr. Henry ABRAMS\nContents: declared private.\n\nAccess by the holder only.",
     caption: "Einstein's eye doctor kept his eyes in a bank box in New York. It is said they are still there.",
@@ -85,5 +85,24 @@ export default [
     title: "The last wish, again", date: "Mütter Museum, today",
     body: "No grave.\nNo monument.\nNo place where people\ncome to worship me.",
     caption: "He asked for no shrine. Today people queue to look at his brain. The letter burns; the slides stay.",
+  },
+  // ---- the clues of the branch chapters (chapter: the variant id) ----
+  {
+    id: "verdict", chapter: "6b", attach: "verdict", kind: "typed", reconstructed: true,
+    title: "The verdict", date: "Trenton, New Jersey — 1960",
+    body: "SUPERIOR COURT OF NEW JERSEY\n\nEINSTEIN v. HARVEY\n\nThe court has heard the witness.\n\nThe defendant, however, has left\nthe State, and the specimens\nwith him.",
+    caption: "No such trial ever took place. In this story, it did, and still the jars left Princeton with Harvey.",
+  },
+  {
+    id: "riverNote", chapter: "10b", attach: "riverNote", kind: "letter", reconstructed: true,
+    title: "For Albert", date: "The Delaware River, dawn, 1997",
+    body: "For Albert.\n\nI kept you too long.\n\n— T.H.",
+    caption: "Harvey never went to the river. In this story, someone took him there.",
+  },
+  {
+    id: "vault", chapter: "11b", place: [2.68, 1.248, 2.13, 1.57], kind: "typed", reconstructed: true,
+    title: "Release form", date: "New York City — 1998",
+    body: "BANK — SAFE-DEPOSIT DEPARTMENT\n\nBox No. 17, opened in the\npresence of the family.\n\nContents: one jar.",
+    caption: "It is said Einstein's eyes are still in a New York bank box. In this story, the box was opened.",
   },
 ];

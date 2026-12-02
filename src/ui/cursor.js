@@ -74,6 +74,7 @@ export function createCandleCursor({ camera, getScene, input }) {
       lit += ((person ? 1 : 0) - lit) * Math.min(1, delta * 6);
       el.style.setProperty("--lit", lit.toFixed(3));
       el.classList.toggle("lit", lit > 0.5);
+      document.body.classList.toggle("loupe-hot", lit > 0.5); // the loupe cursor glows over a person
       // the person under the candle catches its light
       if (hovered && hovered !== person) setGlow(hovered, 0);
       if (person) setGlow(person, lit);

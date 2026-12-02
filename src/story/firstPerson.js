@@ -20,7 +20,7 @@ import { createCandle } from "../lights/candle.js";
 const EYE = 1.55; // eye height in metres
 const WALK = 1.5; // m/s
 const RUN = 2.8;
-const HAND = new THREE.Vector3(0.17, -0.2, -0.45); // where the candle is held, in camera space
+const HAND = new THREE.Vector3(0.2, -0.2, -0.52); // where the candle is held, in camera space
 
 const ease = (t) => t * t * (3 - 2 * t);
 
@@ -40,8 +40,13 @@ export function createFirstPerson({ camera, canvas }) {
   const dimmed = [];
 
   // the candle in your hand
-  const candle = createCandle({ height: 0.16, intensity: 1.4, distance: 6, shadows: true });
+  // a small flame: held this close to the eyes, a normal one would fill (and dazzle) the screen
+  const candle = createCandle({ height: 0.16, intensity: 1.6, distance: 7, shadows: true, flameSize: 0.16 });
   candle.scale.setScalar(0.45); // a hand-held candle: small, and so close that its flame must not fill the screen
+  // its own light, a few centimetres away, would burn the wax to white: the wax is shaded by hand instead
+  candle.traverse((o) => {
+    if (o.isMesh && o.material.isMeshStandardMaterial) o.material = new THREE.MeshBasicMaterial({ color: "#a88a62" });
+  });
   const candlePos = new THREE.Vector3();
   const candleQuat = new THREE.Quaternion();
 

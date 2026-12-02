@@ -3,6 +3,9 @@
 
 import { getImage } from "../assets/loader.js";
 import { createCutout } from "./cutout.js";
+import { hasActor } from "../assets/loader.js";
+import { createActor } from "./figure.js";
+import * as THREE from "three";
 
 export const CAST = {
   "einstein":        { height: 1.61, info: "einstein" },
@@ -25,10 +28,23 @@ export const CAST = {
 /** put a character in a set at (x, z). scale < 1 = smaller (e.g. sitting in the car) */
 export function placeCharacter(set, name, x, z, { y = 0, scale = 1 } = {}) {
   const { height, info } = CAST[name];
-  const character = createCutout(getImage(name), height * scale, { info });
+  // a real 3D character (public/assets/actors/<name>.glb) replaces the cardboard cut-out when it exists
+  const character = hasActor(name) ? actor(name, height * scale, info) : createCutout(getImage(name), height * scale, { info });
   character.position.set(x, y, z);
   character.userData.isPerson = true; // the candle cursor lights people up
   set.add(character);
   return character;
 }
 
+/** a rigged 3D character, scaled to the character's height, turning toward the camera like the cut-outs */
+function actor(name, height, info) {
+  const model = createActor(name);
+  const size = new THREE.Box3().setFromObject(model).getSize(new THREE.Vector3());
+  model.scale.setScalar(height / size.y);
+  const holder = new THREE.Group(); // the holder turns toward the camera, the model keeps its own animation
+  holder.add(model);
+  holder.userData.info = info;
+  holder.userData.faceCamera = true;
+  holder.userData.isActor = true;
+  return holder;
+}
