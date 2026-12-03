@@ -6,13 +6,15 @@
 //               secret   you hid things, kept things to yourself
 //               respect  you followed Einstein's last wish
 //             story.add("respect", 1)
-//   pick      a random choice that is FIXED for this playthrough (hiding places change from one game
-//             to the next, so two players never find things in the same spot):
-//               story.pick("sonLetterShelf", ["study-left", "study-back", "bedroom"])
+//   pick      where a thing is hidden: story.pick("sonLetterShelf", ["study-left", "study-back", "bedroom"])
+//             For the demo it is ALWAYS THE FIRST option: every game has the same solutions, so a puzzle
+//             can be explained, rehearsed and solved quickly. (It used to be random per game. To bring
+//             that back, set RANDOM_PLACES to true.)
 //
 // It lives in sessionStorage: a reload keeps your game; a new tab, or story.reset(), starts a new one.
 
 const KEY = "candlelit.playthrough";
+const RANDOM_PLACES = false; // false: one version of every puzzle (see "pick" above)
 
 function load() {
   try {
@@ -39,8 +41,9 @@ export const story = {
     save();
   },
   gauge: (name) => data.gauges[name] ?? 0,
-  /** a random option, the same for the whole playthrough */
+  /** where a thing is hidden: the first option (or, with RANDOM_PLACES, a random one kept for the game) */
   pick(key, options) {
+    if (!RANDOM_PLACES) return options[0];
     if (!(key in data.picks)) {
       data.picks[key] = Math.floor(Math.random() * options.length);
       save();

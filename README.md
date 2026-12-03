@@ -8,7 +8,7 @@ hand and do the chapter's tasks.
 
 The story **branches**. Your choices and the secrets you find change what you see later: different
 subtitles, different objects in the rooms, three **hidden chapters** that replace normal ones, and
-**8 endings**. Hiding places change every game, so two players never search the same spots.
+**8 endings**. Hiding places are fixed for the demo, so every game has the same solutions.
 
 Characters are flat 2D cut-outs standing in 3D rooms, lit by flickering candles and lamps with
 real-time shadows. Models, textures and character images are AI-generated assets
@@ -58,13 +58,15 @@ Then open the address Vite prints (http://localhost:5173 by default).
 
 ## Walkthrough: every task and how to solve it
 
-"Random" means the place is drawn once per game, among the places listed.
+Hiding places are **fixed for the demo**: where several places are listed below, it is always the
+**first** one (`RANDOM_PLACES` in `src/story/state.js` brings back a random place per game).
 
 ### 1. The Last Wish — Princeton, April 1955
 Film: Einstein walks into his study; the equations write themselves on the board; he dies: the desk
 candle goes out, a thread of smoke, only the moonlight is left.
 **Your turn:** Einstein hid **two letters** in the house: his last wish and a letter to his son.
-Each one is in one of five places (random):
+Each one can be in one of five places; for the demo, the **last wish** is always in the top drawer
+of the study chest of drawers, and the **letter to his son** behind the middle book of the living-room shelf:
 - behind the **middle book** of the study wall shelf, the living-room shelf, or the books on the
   bedroom chest: click the book, an envelope with a red seal rises, click it;
 - in the **top drawer** of the study chest of drawers or of the living-room cabinet: open it, click

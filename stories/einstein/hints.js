@@ -27,9 +27,9 @@ export default {
     {
       task: "Find one of his hidden letters",
       hints: [
-        "Einstein hid two letters in books and drawers. Walk through the house with the candle and look at the shelves and the chests of drawers.",
-        "Try the MIDDLE book of a shelf (study wall, living room, or the books on the bedroom chest), or the TOP drawer of a chest of drawers. The right one glows faintly when you are close.",
-        "Click the book: an envelope with a red seal rises — click the envelope. For a drawer: open it, then click the envelope inside. The first letter you read ends the chapter.",
+        "Einstein hid two letters in his house, one in a drawer, one behind a book. Start with the study, the room you are in.",
+        "The chest of drawers by the study's left wall, near the tall clock: its TOP drawer glows faintly when you are close.",
+        "Click the top drawer to open it, then click the envelope with the red seal inside: his last wish. (The other letter is behind the middle book of the living-room shelf.)",
       ],
     },
   ],

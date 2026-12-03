@@ -56,7 +56,7 @@ export function openMicroscope(onDone) {
     c.fill();
   }
 
-  const target = 0.25 + Math.random() * 0.5;
+  const target = 0.62; // where the picture is sharp (always the same: one version of the puzzle)
   let focus = target > 0.5 ? target - 0.3 : target + 0.3; // starts a little out of focus
   let sharpFor = 0, last = performance.now(), done = false, holding = false, lastY = 0;
   const meter = view.querySelector(".ms-meter span");
