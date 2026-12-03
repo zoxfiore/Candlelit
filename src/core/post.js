@@ -19,6 +19,7 @@ import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { ShaderPass } from "three/examples/jsm/postprocessing/ShaderPass.js";
 import { LOW, pixelRatio } from "./quality.js";
 import { viewport, onViewportChange } from "./viewport.js";
+import { createShadowScheduler } from "./shadows.js";
 
 const NOISE = /* glsl */ `
   float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
@@ -160,6 +161,7 @@ export function createPost(renderer, camera) {
     bloom.setSize = (w, h) => setSize(Math.ceil(w / 2), Math.ceil(h / 2));
   }
   const grade = new ShaderPass(GradeShader);
+  const shadows = createShadowScheduler(); // shadows redrawn only when they can have changed
   const nextCamera = new THREE.PerspectiveCamera(45, camera.aspect, camera.near, camera.far);
 
   composer.addPass(scenePass);
@@ -191,6 +193,9 @@ export function createPost(renderer, camera) {
      * aoAmount: 0..1 (the AO only knows one scene's depth, so it fades out during a blend)
      */
     render(scene, time, next = null, aoAmount = 1) {
+      shadows.nextFrame();
+      shadows.update(scene);
+      if (next) shadows.update(next.scene);
       scenePass.sceneA = scene;
       scenePass.cameraA = camera;
       scenePass.sceneB = next?.scene ?? null;
