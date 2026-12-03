@@ -73,7 +73,7 @@ async function start() {
   const director = createDirector({ renderer, camera, story, post, input, prompt, evidence, firstPerson, transition }); // builds every set of the story
   const scroll = createScroll(director.totalScreens);
   // ?dev: handles for testing / rehearsing (the director: every chapter, its set and its scene)
-  if (params.has("dev")) Object.assign((window.candlelitDev ??= {}), { director, scroll, camera, renderer });
+  if (params.has("dev")) Object.assign((window.candlelitDev ??= {}), { director, scroll, camera, renderer, post });
   director.onGate((gate) => prompt.show(gate));
 
   const inspect = createInspect({

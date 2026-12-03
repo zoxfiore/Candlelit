@@ -155,6 +155,17 @@ export function createPost(renderer, camera) {
   ao.updatePdMaterial?.({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 12 });
   ao.blendIntensity = 0.9;
   const bloom = new UnrealBloomPass(size, 0.32, 0.4, 0.98); // strength, radius, threshold
+  // Now and then the GPU computes ONE broken pixel (NaN, "not a number": a rounding accident in the
+  // lighting, seen on the cut-out characters with AMD graphics). The bloom blurs bright pixels over
+  // the whole screen, so it spread that one pixel everywhere: a black frame, a blink. The bloom now
+  // ignores broken pixels (a NaN is never smaller than anything, hence the test written this way).
+  const highPass = bloom.materialHighPassFilter;
+  highPass.fragmentShader = highPass.fragmentShader.replace(
+    "vec4 texel = texture2D( tDiffuse, vUv );",
+    `vec4 texel = texture2D( tDiffuse, vUv );
+     if ( any( isnan( texel ) ) || any( isinf( texel ) ) || !( texel.r + texel.g + texel.b < 60000.0 ) ) texel = vec4( 0.0 );`,
+  );
+  highPass.needsUpdate = true;
   if (LOW) {
     // phones: the glow is computed at half size (4x fewer pixels; a glow is soft anyway)
     const setSize = bloom.setSize.bind(bloom);
