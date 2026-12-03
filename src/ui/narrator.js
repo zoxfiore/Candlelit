@@ -21,12 +21,19 @@ function pickVoice() {
  */
 
 /**
- * Cut a recording of n lines at its n - 1 longest pauses.
- * The loudness is measured every 20 ms; "quiet" = under 5 % of the loudest moment. The pauses BETWEEN
- * lines are longer than the little ones inside a sentence (commas), so the n - 1 longest are the cuts.
+ * Cut a recording of its lines (read in order, with a pause between two lines) into one piece per line.
+ *
+ * 1. The loudness is measured every 20 ms; "quiet" = under 5 % of the loudest moment. Every quiet stretch
+ *    inside the speech (at least 0.12 s) is a possible cut.
+ * 2. Where SHOULD the cuts be? A line takes about as long to say as it is long to read: we place the
+ *    expected end of each line in proportion to its number of characters.
+ * 3. We choose, in order, the possible cuts closest to the expected ones, preferring long pauses
+ *    (a pause after a full stop INSIDE a line can be as long as one between lines: the text length decides).
+ *    This is a small "dynamic programming" search: the best choice for line k uses the best for line k - 1.
  * Returns [start, end] in seconds for each line, or null if the file has too few pauses.
  */
-function cutIntoLines(buffer, n) {
+function cutIntoLines(buffer, lines) {
+  const n = lines.length;
   const data = buffer.getChannelData(0);
   const step = Math.round(buffer.sampleRate * 0.02);
   const level = [];
@@ -37,24 +44,54 @@ function cutIntoLines(buffer, n) {
     level.push(Math.sqrt(sum / (end - i)));
   }
   const quiet = Math.max(0.003, Math.max(...level) * 0.05);
-  const pauses = [];
-  let from = -1;
-  level.forEach((v, k) => {
-    if (v < quiet) from < 0 && (from = k);
-    else if (from >= 0) (pauses.push([from, k]), (from = -1));
-  });
   const first = level.findIndex((v) => v >= quiet);
   let last = level.length - 1;
   while (last > 0 && level[last] < quiet) last--;
-  const inner = pauses.filter(([a, b]) => a > first && b <= last); // not the silence before / after
-  if (inner.length < n - 1) return null;
-  const cuts = inner.sort((x, y) => y[1] - y[0] - (x[1] - x[0])).slice(0, n - 1).sort((x, y) => x[0] - y[0]);
+  const pauses = [];
+  let from = -1;
+  for (let k = first; k <= last; k++) {
+    if (level[k] < quiet) from < 0 && (from = k);
+    else if (from >= 0) {
+      if (k - from >= 6) pauses.push({ a: from, b: k, mid: (from + k) / 2, len: k - from }); // >= 0.12 s
+      from = -1;
+    }
+  }
+  if (pauses.length < n - 1) return null;
+  if (n === 1) return [[Math.max(0, (first * step) / buffer.sampleRate - 0.05), ((last + 1) * step) / buffer.sampleRate + 0.1]];
+
+  // the expected end of each line, from the length of its text (+ a little for the pause itself)
+  const weight = lines.map((t) => t.replace(/\*/g, "").length + 12);
+  const total = weight.reduce((x, y) => x + y, 0);
+  const span = last - first;
+  const expected = [];
+  let acc = 0;
+  for (let i = 0; i < n - 1; i++) expected.push(first + ((acc += weight[i]) / total) * span);
+  const longest = Math.max(...pauses.map((p) => p.len));
+  const cost = (i, p) => ((p.mid - expected[i]) / span) ** 2 * 60 - (p.len / longest) * 0.6;
+
+  // best[i][j]: the cheapest way to place cuts 0..i with cut i at pause j
+  const m = pauses.length;
+  const best = Array.from({ length: n - 1 }, () => new Array(m).fill(Infinity));
+  const from_ = Array.from({ length: n - 1 }, () => new Array(m).fill(-1));
+  for (let j = 0; j < m; j++) best[0][j] = cost(0, pauses[j]);
+  for (let i = 1; i < n - 1; i++) {
+    let bestBefore = Infinity, arg = -1;
+    for (let j = 0; j < m; j++) {
+      if (j > 0 && best[i - 1][j - 1] < bestBefore) (bestBefore = best[i - 1][j - 1]), (arg = j - 1);
+      if (arg >= 0) (best[i][j] = bestBefore + cost(i, pauses[j])), (from_[i][j] = arg);
+    }
+  }
+  let j = best[n - 2].indexOf(Math.min(...best[n - 2]));
+  if (n > 1 && !Number.isFinite(best[n - 2][j])) return null;
+  const chosen = [];
+  for (let i = n - 2; i >= 0; i--) (chosen.unshift(pauses[j]), (j = from_[i][j]));
+
   const sec = (k) => (k * step) / buffer.sampleRate;
   const out = [];
   let start = first;
-  for (const [a, b] of cuts) {
-    out.push([Math.max(0, sec(start) - 0.05), sec(a) + 0.08]);
-    start = b;
+  for (const p of chosen) {
+    out.push([Math.max(0, sec(start) - 0.05), sec(p.a) + 0.08]);
+    start = p.b;
   }
   out.push([Math.max(0, sec(start) - 0.05), sec(last + 1) + 0.1]);
   return out;
@@ -106,9 +143,9 @@ export function createNarrator({ voices = {} } = {}) {
           .then((bytes) => bytes && context.decodeAudioData(bytes))
           .then((buffer) => {
             if (!buffer) return null;
-            const ranges = cutIntoLines(buffer, entry.lines.length);
+            const ranges = cutIntoLines(buffer, entry.lines);
             if (!ranges) {
-              console.warn(`voice: ${entry.file} has fewer clear pauses than its ${entry.lines.length} lines`);
+              console.warn(`voice: ${entry.file} has fewer pauses than its ${entry.lines.length} lines`);
               return null;
             }
             return { buffer, parts: new Map(entry.lines.map((text, i) => [text, ranges[i]])) };

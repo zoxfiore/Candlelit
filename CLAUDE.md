@@ -56,9 +56,11 @@ Never push unfinished work to `main`: every push there goes live.
 - `src/ui/touchControls.js`: phones get a joystick (left thumb, lower screen), drag to look, tap an object to use
   it (aims where the finger is), keep the finger on it to hold (microtome). `firstPerson.look()` / `setMove()`;
   `input.js` ignores raw touches in first person (the taps come from touchControls).
-- Voice: one mp3 per subtitle line (`docs/VOICE-SCRIPT.md`, 136 lines, generated from the chapter texts;
-  `stories/einstein/voice.js` maps text -> `public/audio/lines/chXX-YY.mp3`). The narrator uses them when a
-  chapter's first line file exists, otherwise the old chapter mp3 / the browser's voice.
+- Voice: `docs/VOICE-SCRIPT.md` (136 lines). Preferred: ONE mp3 per chapter in `public/audio/voice/chapter-XX.mp3`
+  (lines read in order, alt lines last); the narrator cuts it into lines (`cutIntoLines` in `ui/narrator.js`:
+  pauses + expected line length from the text) and plays each line with its subtitle. Also possible: one mp3 per
+  line in `public/audio/lines/`. Otherwise the old chapter mp3 / the browser's voice.
+  Recorded so far (2026-12-03): the 3 hidden chapters, `chapter-06b.mp3`, `chapter-10b.mp3`, `chapter-11b.mp3`.
 - Desktop: ← → turn while walking (laptops often switch the touchpad off while a key is held); "Start" on the
   mission card locks the mouse.
 - Phones: adaptive resolution (`createAdaptiveResolution` in `core/quality.js`: 0.65-2 by measured fps), bloom at
