@@ -102,7 +102,7 @@ export default {
         from: { pos: [0, 1.7, 4], look: [0, 1.2, -1] },
         shots: [
           { at: 0.3, pos: [0.2, 1.5, 0.9], look: [-0.7, 1.3, -1.2], fov: 38 }, // Hans Albert reads
-          { at: 0.5, pos: [2.6, 1.6, 2.2], look: [4.7, 1.0, 3.15], fov: 42 }, // the telephone, in the hallway
+          { at: 0.5, pos: [2.3, 1.55, 1.6], look: [4.7, 1.0, 3.15], fov: 42 }, // the telephone, in the hallway (seen through the archway)
         ],
         to: { pos: [0.2, 1.4, 1.5], look: [0.1, 1.1, -0.8] },
       },
