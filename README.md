@@ -14,6 +14,8 @@ Characters are flat 2D cut-outs standing in 3D rooms, lit by flickering candles 
 real-time shadows. Models, textures and character images are AI-generated assets
 (`public/assets/CREDITS.md`); the code loads, places, lights and animates them.
 
+**Play it:** https://candlelit-black.vercel.app (desktop or phone, sound on).
+
 ---
 
 ## Run
@@ -44,6 +46,14 @@ Then open the address Vite prints (http://localhost:5173 by default).
 | **Click** | use / open / pick up what is under the loupe |
 | **Hold the button** | operate a machine (the microtome in chapter 5) |
 | **Esc** / click | close a document you are reading |
+
+**On a phone** (portrait, one thumb): scroll for the film; in first person, the **joystick** (lower
+left) walks, **drag** anywhere else to look, **tap** a thing to use it, **keep your finger** on it to
+hold (the microtome). Phones get a lighter quality and a resolution that adapts to the phone's speed.
+
+**Stuck?** When the candle is handed to you, a **mission card** says what to do and the controls of
+your device. The **💡 Hint** button next to the task gives 2 or 3 hints, from a nudge to the full
+answer (it glows after 30 s on the same task). Secrets get no hints: they are meant to be found.
 
 - The cursor is a **loupe**. It turns gold when what is under it can be used.
 - While you play, the scroll is locked. When the chapter's last task is done, the film plays on by
@@ -82,8 +92,8 @@ Film: the clock stopped at **1:15**, the X-ray light box, the swinging lamp, the
 2. **Choose:** click the **jar of formalin** (the brain is kept) or the **gurney** in the corridor
    (you try to send it to the crematorium; Harvey comes back and takes it, but it is remembered).
 3. Read the **autopsy report** that appears on the table.
-- **Secret:** a steel locker with four drawers (random: in the morgue, or by the sink). One drawer
-  (random) has a 3-digit lock: the code is the time on the stopped clock, **1-1-5**. Inside: a jar
+- **Secret:** a steel locker with four drawers, in the morgue (east wall). The bottom drawer
+  (**No. 23**) has a 3-digit lock: the code is the time on the stopped clock, **1-1-5**. Inside: a jar
   labelled "Dr. H. Abrams", Einstein's eyes. Note the drawer number (**No. 23 to 26**).
 - If you found the letter to his son in chapter 1: **Hans Albert** waits at the end of the corridor.
   Click him and choose: tell him the truth, or say nothing.
@@ -94,7 +104,8 @@ Film: the clock stopped at **1:15**, the X-ray light box, the swinging lamp, the
 2. The **telephone** rings in the hallway. Click it and answer for Hans Albert:
    "Yes, but only for science" (what really happened) or **"No"** (→ chapter 6 becomes *The Court*).
 3. Read the front page.
-- **Secret:** three coats hang in the hallway. Click them: one pocket (random) holds a scrap of paper,
+- **Secret:** three coats hang in the hallway. Click them: the pocket of the first one (dark grey,
+  nearest the dining room) holds a scrap of paper,
   **"Delaware River, at dawn"** (needed for the river road in chapter 9).
 - If you told Hans Albert the truth in chapter 2, he waits angrily by the telephone.
 
@@ -114,8 +125,7 @@ Film: hold the mouse to cut the brain into 240 blocks (automatic).
 2. **Choose the labels:** "EINSTEIN" or an anonymous code.
 3. Click the **microscope** and turn the focus (mouse wheel, or hold and move) until the cells are
    sharp.
-- **Secret:** slide **No. 241** (random: the office desk, the darkroom bench, or the top of the filing
-  cabinet in the storage room). It glows faintly up close.
+- **Secret:** slide **No. 241**, on the office desk. It glows faintly up close.
 - If the brain was put on the gurney in chapter 2, fewer blocks remain (212).
 
 ### 6. Fired — Princeton, 1960
@@ -125,7 +135,8 @@ Film: hold the mouse to cut the brain into 240 blocks (automatic).
 2. Someone knocks: **hide the jars** (in chapter 7 they will be under a floorboard) or **give one
    jar back** (the brain will weigh less in chapter 11).
 3. Read the hospital's letter on the floor.
-- **Secret:** a wastebasket (random: three rooms). Click it: a carbon copy with a pencilled name.
+- **Secret:** a wastebasket in his emptied office (the brick room). Click it: a carbon copy with a
+  pencilled name.
 - If you photographed the eyes in chapter 4, the photo is pinned on the wall.
 
 ### 6b. The Court (hidden chapter: replaces chapter 6 if Hans Albert said **No**) — Trenton, 1960
@@ -144,7 +155,7 @@ Film: the cider box comes out from under the beer cooler.
 2. **Levy's typewriter** (on the desk): publish "I FOUND EINSTEIN'S BRAIN" (the headline types itself)
    or tear up the notes.
 3. Click the jars.
-- **Secret:** in the chest of drawers of the office (left wall), one drawer (random) has a **false
+- **Secret:** in the chest of drawers of the office (left wall), the bottom drawer has a **false
   bottom**: open the drawer, click its bottom (it slides aside), click **Harvey's diary**.
 - Slides labelled "EINSTEIN" in chapter 5 → newspaper clippings all over the walls. A jar given back
   in chapter 6 → only one jar left.
@@ -162,7 +173,7 @@ Film: steer the Buick (← → or hold the mouse). At the **crossroads**, if you
 chapter 3, choose **east to the Delaware** (→ chapter 10 becomes *The River*: the road turns green,
 a river and trees appear, dawn rises) or west.
 **Your turn** at the motel: walk around the car and click it to **open the trunk**.
-- **Secret:** three doormats in front of rooms 5, 6 and 7. Under one (random): a key and a note,
+- **Secret:** three doormats in front of rooms 5, 6 and 7. Under the one of **room 5**: a key and a note,
   "I know what is in your trunk."
 
 ### 10. She Didn't Want It — Berkeley, 1997
@@ -237,7 +248,7 @@ The letter to Hans Albert (ch. 1) · the eyes jar (ch. 2) · the coat scrap (ch.
 (ch. 4) · slide 241 (ch. 5) · the carbon copy (ch. 6) · Harvey's diary (ch. 7) · the motel key (ch. 9).
 
 The investigation board shows them all (found, or "???"), the hidden chapters you reached, and the
-endings you have seen over all your games. **Play again** starts a new game with new hiding places.
+endings you have seen over all your games. **Play again** starts a new game.
 
 ---
 
@@ -245,7 +256,7 @@ endings you have seen over all your games. **Play again** starts a new game with
 
 | Piece | File |
 |---|---|
-| Your game: flags, the three scores, the random hiding places | `src/story/state.js` |
+| Your game: flags, the three scores, the hiding places (`story.pick`) | `src/story/state.js` |
 | Chapters, explore gates, **branch chapters** (`variants` + `when()`), the transition | `src/story/director.js` |
 | First person: walking, looking, the candle in your hand | `src/story/firstPerson.js` |
 | Clicking things, reading documents | `src/ui/inspect.js` |
@@ -256,6 +267,11 @@ endings you have seen over all your games. **Play again** starts a new game with
 | The chapters (text, camera, tasks, branches) | `stories/einstein/story.js` |
 | The 15 sets (12 chapters + 3 hidden ones) | `stories/einstein/sets/*.js` |
 | The documents you can read | `stories/einstein/evidence.js` |
+| Mission card and 💡 hints (the hints themselves: `stories/einstein/hints.js`) | `src/ui/hints.js` |
+| Phone controls: joystick, drag to look, tap to use | `src/ui/touchControls.js` |
+| Voice: one mp3 per chapter, cut into lines with their subtitles | `src/ui/narrator.js` |
+| Quality per device, adaptive resolution | `src/core/quality.js` |
+| Shadows redrawn only when something moved | `src/core/shadows.js` |
 
 A chapter with a branch:
 
@@ -266,8 +282,9 @@ A chapter with a branch:
 }
 ```
 
-All the sets (hidden ones included) are built at start; just before a chapter begins, the first
-variant whose `when()` is true takes its place (scene, title, subtitles, task, title card).
+The first chapter is built at start (it appears in under a second); each next set is built while
+the previous chapter plays. Just before a chapter begins, the first variant whose `when()` is true
+takes its place (scene, title, subtitles, task, title card).
 
 ## WebGL features
 | Feature | Where |
@@ -281,14 +298,15 @@ variant whose `when()` is true takes its place (scene, title, subtitles, task, t
 | Canvas textures drawn in code (labels, gel, newspaper, cell field) | `src/world/procedural.js`, sets |
 | A small physics simulation (pendulum lamp, balance scale) | sets 02 and 11, `src/world/kit.js` |
 | Raycasting (loupe, hover cards, hints) | `src/ui/` |
-| Post-processing (bloom, ambient occlusion, grading) | `src/core/post.js` |
+| Post-processing (bloom, ambient occlusion, grading, the blend between chapters) | `src/core/post.js` |
+| Performance: shadow maps redrawn only when needed, adaptive resolution | `src/core/shadows.js`, `src/core/quality.js` |
 
 ## Team
 | Student | Part | Guide |
 |---|---|---|
-| 1 | **World**: assets loading, rooms, models, the sets | [docs/STUDENT-1-WORLD.md](docs/STUDENT-1-WORLD.md) |
-| 2 | **Characters & Light**: cut-outs, hover cards, lights, shadows, GLSL flame | [docs/STUDENT-2-CHARACTERS-AND-LIGHT.md](docs/STUDENT-2-CHARACTERS-AND-LIGHT.md) |
-| 3 | **Story & UI**: render loop, scroll, chapters, camera, subtitles, audio | [docs/STUDENT-3-STORY-AND-UI.md](docs/STUDENT-3-STORY-AND-UI.md) |
+| 1 · **Zohair** ([@zoxfiore](https://github.com/zoxfiore)) | **World**: assets loading, rooms, models, the sets | [docs/STUDENT-1-WORLD.md](docs/STUDENT-1-WORLD.md) |
+| 2 · **Ahmed Ahrabar** ([@ahmedahrabar-hub](https://github.com/ahmedahrabar-hub)) | **Characters & Light**: cut-outs, hover cards, lights, shadows, GLSL flame | [docs/STUDENT-2-CHARACTERS-AND-LIGHT.md](docs/STUDENT-2-CHARACTERS-AND-LIGHT.md) |
+| 3 · **Nezar** ([@nezarelhatimi](https://github.com/nezarelhatimi)) | **Story & UI**: render loop, scroll, chapters, camera, subtitles, audio | [docs/STUDENT-3-STORY-AND-UI.md](docs/STUDENT-3-STORY-AND-UI.md) |
 
 Story facts and sources: [docs/STORY.md](docs/STORY.md). The hidden chapters (*The Court*,
 *The River*, *The Vault, Again*) and the reconstructed documents are fiction, and say so in the game.

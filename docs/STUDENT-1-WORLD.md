@@ -1,4 +1,4 @@
-# Student 1 — The World
+# Student 1 — The World · Zohair (@zoxfiore)
 
 **Your part: the places.** Loading the asset files, building the rooms, placing the furniture,
 and the 12 sets of the story.

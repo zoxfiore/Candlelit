@@ -1,4 +1,4 @@
-# Student 3 — Story & UI
+# Student 3 — Story & UI · Nezar (@nezarelhatimi)
 
 **Your part: what happens and when.** The render loop, scroll → chapter → camera, the chapter data,
 subtitles, voice-over, title cards, start screen, and all the HTML/CSS on top of the 3D.

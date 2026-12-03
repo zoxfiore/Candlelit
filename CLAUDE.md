@@ -3,11 +3,11 @@
 A school WebGL project (ENSAM): a 3D story about Einstein's stolen brain that you move through **by scrolling**.
 Built from scratch with **three.js + Vite** (plain JavaScript modules, no framework). 3 students:
 
-| Student | Part |
+| Student | Part (same split as the README's Team table and the 3 guides in docs/) |
 |---|---|
-| **Zohair** (owner of this repo) | engine & story: render loop, scroll, director, camera, transitions |
-| **Ahmed Ahrabar** | rooms & assets, and most of the recent interactive work |
-| Student 3 | effects & interaction |
+| 1 · **Zohair** (owner of this repo, @zoxfiore) | **World**: assets loading, rooms, models, the sets |
+| 2 · **Ahmed Ahrabar** (@ahmedahrabar-hub) | **Characters & Light**: cut-outs, hover cards, lights, shadows, GLSL flame |
+| 3 · **Nezar** (@nezarelhatimi) | **Story & UI**: render loop, scroll, chapters, camera, subtitles, audio |
 
 ## Where we're going: read these first
 
@@ -33,9 +33,9 @@ Built from scratch with **three.js + Vite** (plain JavaScript modules, no framew
 
 | Branch | What it is |
 |---|---|
-| **`clear-mobile`** | **The version we are going with.** A COPY of Ahmed's latest (`perf/faster-start`), unchanged gameplay, plus: clear instructions and 💡 hints for every puzzle, touch controls for phones, the phone basics (low quality, stable scroll). Ahmed's branches are never edited. |
+| **`main`** | **Production on Vercel** (https://candlelit-black.vercel.app). Since 2026-12-03 (PR #4) it is `clear-mobile`. |
+| **`clear-mobile`** | The version we went with, merged into `main`. A COPY of Ahmed's latest (`perf/faster-start`), unchanged gameplay, plus: clear instructions and 💡 hints for every puzzle, touch controls for phones, the phone basics (low quality, stable scroll). Ahmed's branches are never edited. |
 | `perf/faster-start` | Ahmed's latest: `main` + WebP pictures and scenes built on demand (fast start). |
-| `main` | Ahmed's branching version (hidden chapters, 8 endings, investigation board), merged by him on 2026-12-02. **Production on Vercel.** |
 | `feature/branching-story` / `feature/interactive-story` | Ahmed's earlier steps. |
 | `synapse` | Zohair's own branching experiment (neural-network map, 7 choices). Kept, not the chosen version. |
 | `old-version` | The version before any interactivity. |

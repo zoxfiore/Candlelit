@@ -1,4 +1,4 @@
-# Student 2 — Characters & Light
+# Student 2 — Characters & Light · Ahmed Ahrabar (@ahmedahrabar-hub)
 
 **Your part: what makes the scene alive.** The characters (2D cut-outs in 3D), the hover cards,
 the candles, the lamps, the shadows and our GLSL flame shader.
