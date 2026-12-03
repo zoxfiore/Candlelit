@@ -97,6 +97,9 @@ function cutIntoLines(buffer, lines) {
   return out;
 }
 
+// 0.01 s of silence: played once by a tap, it unlocks the audio player on phones (see createNarrator)
+const SILENCE = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQQAAACAgICA";
+
 export function createNarrator({ voices = {} } = {}) {
   const lineFiles = voices.lines ?? {};
   const chapterFiles = voices.chapters ?? {};
@@ -106,23 +109,47 @@ export function createNarrator({ voices = {} } = {}) {
   let cut = null; // { buffer, parts: Map(text -> [start, end]) } of the current chapter
   const button = document.getElementById("mute");
   const speech = window.speechSynthesis ?? null;
-  let audio = null;
+  // ONE <audio> player for the whole story. Phones (iPhones above all) let a page play a sound only
+  // when a TAP starts it: a new Audio() made later, when you scroll into chapter 2, stays silent (only
+  // chapter 1, started by the tap on "Begin", was heard). So this player is unlocked by a tap once (a
+  // tiny silent sound), then reused for every chapter and every line.
+  const player = new Audio();
+  player.preload = "auto";
+  let blessed = false; // the player has played once: the phone lets it play from now on
+  let wanted = null; // the file the player should be playing now (null: nothing)
+  player.addEventListener("ended", () => (wanted = null));
   let muted = false;
   let unlocked = false; // browsers only allow sound after the user clicked once
   let voice = null;
   speech?.addEventListener?.("voiceschanged", () => (voice = pickVoice()));
 
   let lineMode = false; // this chapter is spoken line by line: "files", "cut", or false
-  let lineAudio = null;
   let pending = null; // the line on screen while we were still checking for the files
   let token = 0;
   const available = new Map(); // url -> Promise<boolean>
 
+  /** play a file in THE player (see above) */
+  function playFile(url, volume) {
+    wanted = url;
+    player.src = url;
+    player.volume = volume;
+    player.muted = muted;
+    player.play().then(() => (blessed = true)).catch(() => {}); // missing file or blocked: ignore
+  }
+  /** on a tap: unlock the player and the Web Audio sound. A voice the phone had blocked starts now. */
+  function bless() {
+    context?.resume?.();
+    if (!player.paused || muted) return;
+    if (wanted) return void player.play().then(() => (blessed = true)).catch(() => {});
+    if (blessed) return;
+    player.src = SILENCE;
+    player.play().then(() => (blessed = true)).catch(() => {});
+  }
+  for (const type of ["pointerup", "touchend", "keydown"]) window.addEventListener(type, bless, { passive: true });
+
   const stopAll = () => {
-    if (audio) audio.pause();
-    audio = null;
-    if (lineAudio) lineAudio.pause();
-    lineAudio = null;
+    wanted = null;
+    player.pause();
     try {
       source?.stop();
     } catch {}
@@ -188,11 +215,7 @@ export function createNarrator({ voices = {} } = {}) {
       return;
     }
     const url = lineFiles[text];
-    if (!url) return;
-    if (lineAudio) lineAudio.pause();
-    lineAudio = new Audio(url);
-    lineAudio.volume = 0.95;
-    lineAudio.play().catch(() => {});
+    if (url) playFile(url, 0.95);
   }
 
   function speak(chapter) {
@@ -212,8 +235,7 @@ export function createNarrator({ voices = {} } = {}) {
   button.addEventListener("click", () => {
     muted = !muted;
     button.textContent = muted ? "🔇" : "🔊";
-    if (audio) audio.muted = muted;
-    if (lineAudio) lineAudio.muted = muted;
+    player.muted = muted;
     if (gain) gain.gain.value = muted ? 0 : 0.95;
     if (muted) speech?.cancel();
   });
@@ -229,7 +251,7 @@ export function createNarrator({ voices = {} } = {}) {
         gain.gain.value = 0.95;
         gain.connect(context.destination);
       }
-      context?.resume?.();
+      bless(); // (this is the tap on "Begin the story")
     },
     sayLine,
     play(chapter) {
@@ -255,8 +277,6 @@ export function createNarrator({ voices = {} } = {}) {
       speak(chapter);
       return;
     }
-    audio = new Audio(chapter.audio);
-    audio.volume = 0.9;
-    audio.play().catch(() => {}); // missing file or blocked: ignore
+    playFile(chapter.audio, 0.9);
   }
 }
