@@ -1,4 +1,4 @@
-// The cast: every character image (public/assets/characters/*.png), its real height in metres,
+// The cast: every character image (public/assets/characters/*.webp), its real height in metres,
 // and the hover card it shows (key in stories/einstein/glossary.js).
 
 import { getImage } from "../assets/loader.js";

@@ -6,7 +6,8 @@
 // THE FILM: Einstein walks into his study, the equations write themselves on the board, then he
 //   dies: the desk candle goes out, a wisp of smoke, only the moonlight is left.
 // THE SEARCH (first person, a candle in your hand): he hid two letters in the house, his last wish
-//   and a letter to his son, each in one of five places that change every game. The first one you
+//   and a letter to his son: his wish in the top drawer of the study's chest of drawers, the letter
+//   behind a book of the living-room shelf (always the same places, for the demo). The first one you
 //   find ends the chapter; the story remembers which one it was.
 // Also to use: drawers, the globe, the blackboard, the radio, the violin, the lamps, the books.
 
@@ -181,9 +182,8 @@ export function buildStudy() {
 
   // ---------------- THE TWO HIDDEN LETTERS ----------------
   // Einstein left two letters in the house: his LAST WISH and a letter to his SON. Each one is hidden
-  // in one of five places, chosen at random for this playthrough (story.pick: two players never search
-  // the same spots). Nothing shows them: only the right book / drawer glows faintly when you look at
-  // it closely with the candle. The first letter you find ends the search, and the story remembers
+  // in one of five places (story.pick). Nothing shows them: only the right book / drawer glows faintly
+  // when you look at it closely with the candle. The first letter you find ends the search, and the story remembers
   // WHICH one you found (the next chapters change with it).
   //   behind a book:  the study shelf, the living-room shelf, the bedroom chest
   //   in a drawer:    the study chest of drawers, the living-room cabinet
@@ -211,7 +211,9 @@ export function buildStudy() {
     front.material = front.material.clone(); // so only THIS drawer can glow
     return { kind: "drawer", drawer, trigger: drawer, glow: front, floor: -front.geometry.parameters.height / 2 + 0.03 };
   };
-  const spots = [bookSpot(shelfBooks), bookSpot(books2), bookSpot(books3), drawerSpot(drawers), drawerSpot(cabinet)];
+  // (the first one is used, see story.pick: his LAST WISH in the top drawer of the study's chest of drawers,
+  // where you start; the letter to his SON behind the middle book of the living-room shelf)
+  const spots = [drawerSpot(drawers), bookSpot(books2), bookSpot(shelfBooks), bookSpot(books3), drawerSpot(cabinet)];
   const wishSpot = story.pick("ch1.wishSpot", spots);
   const sonSpot = story.pick("ch1.sonSpot", spots.filter((s) => s !== wishSpot));
 

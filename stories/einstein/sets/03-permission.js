@@ -122,7 +122,10 @@ export function buildPermission() {
       { x0: 3, x1: 5, z0: 1.5, z1: 4.8, wallColor: "#585446", floorColor: "#4a3222", theme: "hall", furnish: furnishRoom },
       { x0: -6.5, x1: -3, z0: -2.5, z1: 1.5, wallColor: "#5a5e6a", floorColor: "#5a3a26", theme: "home", furnish: furnishRoom },
     ],
-    doors: [{ x: 3, z: -0.5 }, { x: 4, z: 1.5 }, { x: -3, z: 0.0 }],
+    // the film's "telephone" shot looks into the hall from the sitting room: an archway in that wall
+    // (it stops before the coats), and no door leaf at the hall's other entrance (its open leaf stood
+    // in front of the telephone). Without them the camera stared at a blank wall for a fifth of the chapter.
+    doors: [{ x: 3, z: -0.5 }, { x: 4, z: 1.5, door: false }, { x: -3, z: 0.0 }, { x: 3, z: 2.0, width: 0.9, door: false }],
     windows: [{ x: -1.6, z: -2.5 }, { x: 7, z: -0.5 }, { x: -6.5, z: -0.5 }],
   });
 

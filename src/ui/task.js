@@ -17,6 +17,8 @@ export function setTask(text) {
   const b = box();
   b.querySelector(".ft-text").textContent = text ?? "";
   b.classList.toggle("visible", !!text);
+  // the hints (ui/hints.js) follow the task: a new task, new hints
+  window.dispatchEvent(new CustomEvent("candlelit:task", { detail: text ?? null }));
 }
 
 let noteTimer = 0;

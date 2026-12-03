@@ -17,6 +17,9 @@ import { GTAOPass } from "three/examples/jsm/postprocessing/GTAOPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { ShaderPass } from "three/examples/jsm/postprocessing/ShaderPass.js";
+import { LOW, pixelRatio } from "./quality.js";
+import { viewport, onViewportChange } from "./viewport.js";
+import { createShadowScheduler } from "./shadows.js";
 
 const NOISE = /* glsl */ `
   float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
@@ -145,14 +148,31 @@ const GradeShader = {
 
 export function createPost(renderer, camera) {
   const composer = new EffectComposer(renderer);
-  const size = new THREE.Vector2(window.innerWidth, window.innerHeight);
+  const size = new THREE.Vector2(viewport.width, viewport.height);
   const scenePass = new SceneMixPass();
   const ao = new SoftAOPass(new THREE.Scene(), camera, size.x, size.y);
   ao.updateGtaoMaterial({ radius: 0.45, distanceExponent: 1.5, thickness: 1.2, scale: 1.0, samples: 12 });
   ao.updatePdMaterial?.({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 12 });
   ao.blendIntensity = 0.9;
   const bloom = new UnrealBloomPass(size, 0.32, 0.4, 0.98); // strength, radius, threshold
+  // Now and then the GPU computes ONE broken pixel (NaN, "not a number": a rounding accident in the
+  // lighting, seen on the cut-out characters with AMD graphics). The bloom blurs bright pixels over
+  // the whole screen, so it spread that one pixel everywhere: a black frame, a blink. The bloom now
+  // ignores broken pixels (a NaN is never smaller than anything, hence the test written this way).
+  const highPass = bloom.materialHighPassFilter;
+  highPass.fragmentShader = highPass.fragmentShader.replace(
+    "vec4 texel = texture2D( tDiffuse, vUv );",
+    `vec4 texel = texture2D( tDiffuse, vUv );
+     if ( any( isnan( texel ) ) || any( isinf( texel ) ) || !( texel.r + texel.g + texel.b < 60000.0 ) ) texel = vec4( 0.0 );`,
+  );
+  highPass.needsUpdate = true;
+  if (LOW) {
+    // phones: the glow is computed at half size (4x fewer pixels; a glow is soft anyway)
+    const setSize = bloom.setSize.bind(bloom);
+    bloom.setSize = (w, h) => setSize(Math.ceil(w / 2), Math.ceil(h / 2));
+  }
   const grade = new ShaderPass(GradeShader);
+  const shadows = createShadowScheduler(); // shadows redrawn only when they can have changed
   const nextCamera = new THREE.PerspectiveCamera(45, camera.aspect, camera.near, camera.far);
 
   composer.addPass(scenePass);
@@ -162,13 +182,18 @@ export function createPost(renderer, camera) {
   composer.addPass(grade);
 
   const resize = () => {
-    composer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
-    composer.setSize(window.innerWidth, window.innerHeight);
+    composer.setPixelRatio(pixelRatio());
+    composer.setSize(viewport.width, viewport.height);
   };
   resize();
-  window.addEventListener("resize", resize);
+  onViewportChange(resize);
 
   return {
+    /** draw more or fewer pixels (the adaptive resolution, see core/quality.js) */
+    setPixelRatio(ratio) {
+      renderer.setPixelRatio(ratio);
+      resize();
+    },
     bloom,
     film: grade,
     ao,
@@ -179,6 +204,9 @@ export function createPost(renderer, camera) {
      * aoAmount: 0..1 (the AO only knows one scene's depth, so it fades out during a blend)
      */
     render(scene, time, next = null, aoAmount = 1) {
+      shadows.nextFrame();
+      shadows.update(scene);
+      if (next) shadows.update(next.scene);
       scenePass.sceneA = scene;
       scenePass.cameraA = camera;
       scenePass.sceneB = next?.scene ?? null;
@@ -187,7 +215,7 @@ export function createPost(renderer, camera) {
       scenePass.time = time;
       ao.scene = scene;
       ao.camera = camera;
-      ao.enabled = aoAmount > 0.01;
+      ao.enabled = !LOW && aoAmount > 0.01;
       ao.blendIntensity = 0.9 * aoAmount;
       if (next) {
         nextCamera.aspect = camera.aspect;

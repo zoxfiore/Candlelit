@@ -16,6 +16,14 @@
 | 7 | **15 MB of assets** to download before starting, on mobile data. | `public/` | 🟡 slow first load |
 | 8 | **Text size and UI**: subtitles, prompts, the chapter rail and the start screen must be readable and tappable at 360 px wide. | `src/styles/*.css` | 🟡 to check |
 
+### Status on branch `clear-mobile` (2026-12-02)
+- ✅ #1 first-person walking on phones: joystick (left thumb), drag to look, tap to use, hold to operate
+  (`src/ui/touchControls.js`). The mission card shows the touch controls.
+- ✅ #3 lighter rendering on phones (`src/core/quality.js`), and Ahmed builds scenes on demand.
+- ✅ #4 the address bar no longer moves the story (`src/core/viewport.js`).
+- ✅ #8 the task, hints and Ahmed's choices are sized for a thumb (`src/styles/help.css`).
+- ⏳ to check on real phones: the microtome hold, the microscope drag, the drive in chapter 9.
+
 ## 2. Rules for everything new (the SYNAPSE branching story)
 
 - **Choices are taps or drags**, never keys. A choice must be doable with one thumb, with big targets

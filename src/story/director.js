@@ -15,6 +15,7 @@ import { createCameraRig } from "./cameraRig.js";
 import { faceCamera } from "../characters/billboard.js";
 import { installEvidence } from "../world/evidence.js";
 import { setTask } from "../ui/task.js";
+import { lightenScene } from "../core/quality.js";
 
 const CURTAIN = 0.08; // the transition closes over the last 8 % of a chapter and opens over the first 8 %
 const smooth = (x) => x * x * (3 - 2 * x);
@@ -24,22 +25,35 @@ export function createDirector({ renderer, camera, story, post, input, prompt, e
   const listeners = [];
   const gateListeners = [];
 
-  // build every chapter's set once at the start, and remember where each chapter starts (in screens)
+  // Remember where each chapter starts (in screens). The SETS (the 3D scenes) are NOT built here:
+  // building and compiling 15 scenes at once made the start take several seconds. A set is built the
+  // first time it is needed (chapter.set is a getter), and the next chapter's set is built in the
+  // background while you are still in the current one (see update()).
   // A chapter can have VARIANTS (branch chapters): { id: "6b", when: () => flags.has(...), title, set, ... }.
-  // Their sets are built too; just before the chapter starts, the first variant whose `when()` is true
-  // replaces the chapter's scene, title, lines and first-person task (same length in the scroll).
+  // Just before the chapter starts, the first variant whose `when()` is true replaces the chapter's
+  // scene, title, lines and first-person task (same length in the scroll).
   let start = 0;
   const gates = [];
-  const FIELDS = ["title", "place", "set", "task", "explorePrompt", "exploreAt", "camera", "lines", "candle", "audio", "noExplore"];
+  const FIELDS = ["title", "place", "task", "explorePrompt", "exploreAt", "camera", "lines", "candle", "audio", "noExplore"];
   const exploreGate = (entry, chapter, clue, variant) => ({
     id: `explore-${variant ?? entry.index + 1}`, kind: "explore", clue, chapter: entry, variant: variant ?? null,
     screens: entry.start + (chapter.exploreAt ?? 0.89) * entry.screens, done: false,
     prompt: chapter.explorePrompt ?? "Click to take the candle. Walk with W A S D (Z Q S D), look with the mouse, and find the glowing clue.",
   });
+  /** build a set, put its clues in it, and prepare its shaders (in the background when the browser can) */
+  function buildSet(make, evidenceId) {
+    const set = make();
+    installEvidence(set, evidence.filter((e) => e.chapter === evidenceId));
+    lightenScene(set.scene); // phones: fewer and smaller shadows (see core/quality.js)
+    if (renderer.compileAsync) renderer.compileAsync(set.scene, camera).catch(() => {});
+    else renderer.compile(set.scene, camera);
+    return set;
+  }
   const chapters = story.chapters.map((chapter, index) => {
-    const set = chapter.set();
-    installEvidence(set, evidence.filter((e) => e.chapter === index + 1));
-    const entry = { ...chapter, index, set, start, end: start + chapter.screens, isLast: index === story.chapters.length - 1, variantId: null };
+    const entry = { ...chapter, index, start, end: start + chapter.screens, isLast: index === story.chapters.length - 1, variantId: null };
+    delete entry.set;
+    entry.makeSet = chapter.set;
+    entry.builtSet = null;
     entry.main = Object.fromEntries(FIELDS.map((f) => [f, entry[f]]));
     // the film's small interactions (swing the lamp, cut the brain...) no longer stop the scroll:
     // they play by themselves when the story reaches them ("auto"). Only the first-person part stops it.
@@ -49,29 +63,31 @@ export function createDirector({ renderer, camera, story, post, input, prompt, e
     const clue = evidence.filter((e) => e.chapter === index + 1).at(-1);
     if (firstPerson && clue && !chapter.noExplore) gates.push(exploreGate(entry, chapter, clue, null));
     entry.variants = (chapter.variants ?? []).map((v) => {
-      const built = { ...Object.fromEntries(FIELDS.map((f) => [f, v[f] ?? (f === "set" || f === "audio" ? null : entry.main[f])])), id: v.id, when: v.when };
-      built.set = v.set();
-      installEvidence(built.set, evidence.filter((e) => e.chapter === v.id));
+      const built = { ...Object.fromEntries(FIELDS.map((f) => [f, v[f] ?? (f === "audio" ? null : entry.main[f])])), id: v.id, when: v.when, makeSet: v.set, builtSet: null };
       for (const g of v.gates ?? []) gates.push({ ...g, chapter: entry, variant: v.id, screens: start + g.at * chapter.screens, done: false, auto: true });
       const vclue = evidence.filter((e) => e.chapter === v.id).at(-1);
       if (firstPerson && vclue && !v.noExplore) gates.push(exploreGate(entry, built, vclue, v.id));
       return built;
     });
+    // chapter.set: the scene of the version being played, built the first time it is asked for
+    Object.defineProperty(entry, "set", {
+      get() {
+        const v = entry.variants.find((x) => x.id === entry.variantId);
+        if (v) return (v.builtSet ??= buildSet(v.makeSet, v.id));
+        return (entry.builtSet ??= buildSet(entry.makeSet, index + 1));
+      },
+    });
     start += chapter.screens;
     return entry;
   });
+  /** is the scene of this chapter (the version that would be played now) already built? */
+  const isBuilt = (entry) => !!(entry.variants.find((x) => x.id === entry.variantId)?.builtSet ?? (entry.variantId ? null : entry.builtSet));
   const totalScreens = start;
   // ?nogates: every interaction counts as done (to rehearse the presentation or test the transitions)
   const url = new URLSearchParams(window.location.search);
   if (url.has("nogates")) for (const g of gates) g.done = true;
   // ?nofilm: skip the film interactions, keep the first-person puzzles (to rehearse / test them)
   if (url.has("nofilm")) for (const g of gates) if (g.kind !== "explore") g.done = true;
-
-  // compile all shaders now, so switching chapters later does not freeze the page
-  for (const c of chapters) {
-    renderer.compile(c.set.scene, camera);
-    for (const v of c.variants) renderer.compile(v.set.scene, camera);
-  }
 
   /** which version of a chapter is played (decided again until the chapter starts) */
   function decide(entry) {
@@ -164,6 +180,14 @@ export function createDirector({ renderer, camera, story, post, input, prompt, e
           // the task is done: the film plays on by itself into the next chapter
           window.dispatchEvent(new CustomEvent("candlelit:taskdone", { detail: chapter }));
         }, { candle: chapter.candle !== false });
+      }
+      // build the NEXT chapter's scene now, while the eye of the transition is still opening on black:
+      // it takes a fraction of a second (mostly preparing its shaders), hidden by the dark, and then the
+      // next chapter appears without any wait
+      const upcoming = chapters[chapter.index + 1];
+      if (upcoming && t > 0.02 && !firstPerson?.active) {
+        decide(upcoming);
+        if (!isBuilt(upcoming)) void upcoming.set;
       }
       firstPerson?.update(time, delta);
       chapter.set.update(time, delta, t, { input, camera, rig, gate: activeGate?.id ?? null, resolve, progress: (p) => prompt?.progress(p), done: (id) => gates.some((g) => g.id === id && g.done && g.chapter === chapter) });

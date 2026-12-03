@@ -217,8 +217,11 @@ export function createLetter3D({ lines, signature = "", date = "", ending = "fil
     hitZone.visible = state === "rest";
     if (state === "rest" || state === "gone") return;
     clock += delta;
-    // where "in your hands" is: 55 cm in front of the eyes, facing you
-    hold.set(0, -0.005, -0.55).applyQuaternion(camera.quaternion).add(camera.position);
+    // where "in your hands" is: 55 cm in front of the eyes, facing you; further away if the screen is
+    // too narrow (a phone held upright) or too short for the whole sheet, so it always fits, with a margin
+    const tanHalf = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
+    const away = Math.max(0.55, (W * 0.62) / (tanHalf * camera.aspect), (H * 0.6) / tanHalf);
+    hold.set(0, -0.005, -away).applyQuaternion(camera.quaternion).add(camera.position);
     holdQuat.copy(camera.quaternion).multiply(tilt);
     if (state === "rising") {
       const k = ease(Math.min(1, clock / 1.0));
